@@ -2,8 +2,32 @@
     import { onMount } from "svelte";
     import { animate, createTimeline } from "animejs";
     import { stagger } from "animejs/utils";
-    import { gamesList } from "./lib/gamesData";
-    import GameCard from "./lib/GameCard.svelte";
+
+    const platforms = [{ name: "Steam", url: "#" }];
+
+    const globImages = import.meta.glob("/src/assets/screenshots/*.jpg", {
+        eager: true,
+        import: "default",
+    });
+
+    const screenshots = Object.entries(globImages).map(
+        ([path, url], index) => ({
+            id: index + 1,
+            alt: `Screenshot ${index + 1}`,
+            src: url as string,
+        }),
+    );
+
+    const socials = [
+        { name: "Instagram", url: "http://instagram.com/spaceforsquash" },
+        { name: "TikTok", url: "http://tiktok.com/@space.for.squash" },
+    ];
+
+    // Test YouTube Embed Configuration
+    const videoId = "ZToicYcHIOU";
+    const videoTitle =
+        "Daily Calm | 10 Minute Mindfulness Meditation | Be Present";
+    const embedUrl = `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=0&rel=0`;
 
     let startBtn: HTMLButtonElement;
     let splashScreen: HTMLDivElement;
@@ -83,80 +107,104 @@
     </button>
 </div>
 
-<div id="landing-page" bind:this={landingPage}>
-    <header>
-        <div class="logo">SPACE for SQUASH</div>
-        <nav>
-            <a href="#games">GAMES</a>
-            <a href="#studio">STUDIO</a>
+<div class="site-container" bind:this={landingPage}>
+    <!-- 1. HERO SECTION -->
+    <header class="hero">
+        <div class="brand-credits">
+            <span>A Video Game by Space for Squash</span>
+        </div>
+
+        <h1 class="logo">Video.8</h1>
+
+        <div class="status-badge">Coming Soon</div>
+
+        <!-- Platform Store Links -->
+        <nav class="platforms" aria-label="Store platforms">
+            {#each platforms as platform}
+                <a href={platform.url} class="platform-btn">{platform.name}</a>
+            {/each}
         </nav>
     </header>
 
-    <section class="hero">
-        <h1 class="glitch-text">We Make Games</h1>
-        <p id="hero-subtext">
-            A Sasquach Squashing a Squash. <br />Pushing modern hardware to its
-            pixelated limits.
+    <!-- 3. SYNOPSIS & FLAVOR TEXT -->
+    <section class="synopsis">
+        <div class="taglines">
+            <p>V8</p>
+            <p>Frank is missing. The tape is playing. Someone’s watching..</p>
+        </div>
+        <p class="summary">
+            In a cosy, first-person shop sim set in a sleepy seaside town, you
+            take over Uncle Frank’s old video store.
+            <br /><br />
+            Restore the dusty tapes, curate the shelves, and haggle with the oddballs
+            who wander in. You can even lose an afternoon fishing the pond, and stroll
+            into town for some ramen as you settle into the slow life.
+            <br /><br />
+            There are no timers and no rush. Just the store, the stock, and the customer
+            in front of you. Well… that, and one mystery tape that’s about to make
+            things more interesting.
+            <br /><br />
+            Watch the trailer, wishlist V8 on Steam, and come hang out below!
         </p>
     </section>
 
-    <section class="games-section" id="games">
-        <h2>// ACTIVE_PROJECTS</h2>
+    <!-- 2. EMBEDDED TRAILER -->
+    <section class="trailer-section">
+        <div class="video-embed">
+            <iframe
+                src={embedUrl}
+                title={videoTitle}
+                frameborder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowfullscreen
+            >
+            </iframe>
+        </div>
+    </section>
+
+    <!-- 4. SCREENSHOT GALLERY -->
+    <section class="gallery">
+        <h2>Screenshots</h2>
         <div class="grid">
-            {#each gamesList as game}
-                <GameCard
-                    thumbnail={game.thumbnail}
-                    title={game.title}
-                    description={game.description}
-                />
+            {#each screenshots as img}
+                <div class="card">
+                    <img src={img.src} alt={img.alt} loading="lazy" />
+                </div>
             {/each}
         </div>
     </section>
 
-    <section class="studio-section" id="studio">
-        <h2>// about the STUDIO</h2>
-        <p>
-            SPACE for SQUASH is a game studio from the mind of Andrew Chisomo
-            Mbeza, avid gamer & game creator.
-        </p>
-    </section>
-    <section>
-        <br />
-        <br />
-        <br />
-    </section>
+    <!-- 5. FOOTER -->
+    <footer class="footer">
+        <div class="socials">
+            {#each socials as social}
+                <a href={social.url}>{social.name}</a>
+            {/each}
+        </div>
+
+        <div class="content-rating">
+            <p><strong>RATING:</strong> Rate E. For Everyone</p>
+        </div>
+
+        <div class="copyright">
+            <p>© 2026 Space for Squash. All rights reserved.</p>
+        </div>
+    </footer>
 </div>
 
 <style>
-    :global(:root) {
-        --bg-color: #0a0a12;
-        --neon-pink: #ff0055;
-        --neon-cyan: #00f3ff;
-        --text-color: #ffffff;
-    }
-
-    :global(*) {
-        box-sizing: border-box;
+    :global(body) {
         margin: 0;
         padding: 0;
-    }
-
-    :global(body) {
-        background-color: var(--bg-color);
-        color: var(--text-color);
-        font-family: "Orbitron", sans-serif;
-        overflow-x: hidden;
-        background-image:
-            linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%),
-            linear-gradient(
-                90deg,
-                rgba(255, 0, 0, 0.06),
-                rgba(0, 255, 0, 0.02),
-                rgba(0, 0, 255, 0.06)
-            );
-        background-size:
-            100% 4px,
-            6px 100%; /* CRT Scanline Simulation */
+        background-color: #0b0b0b;
+        color: #f1f1f1;
+        font-family:
+            system-ui,
+            -apple-system,
+            BlinkMacSystemFont,
+            "Segoe UI",
+            Roboto,
+            sans-serif;
     }
 
     #splash-screen {
@@ -186,78 +234,163 @@
         text-shadow: 0 0 5px var(--neon-pink);
     }
 
-    #landing-page {
-        opacity: 0;
-        visibility: hidden;
+    .site-container {
         max-width: 1200px;
         margin: 0 auto;
-        padding: 20px;
+        padding: 0 1.5rem;
+        text-align: center;
     }
 
-    header {
+    /* Hero Section */
+    .hero {
+        padding: 4rem 1rem 2rem;
+    }
+
+    .brand-credits {
         display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 30px 0;
-        border-bottom: 2px dashed rgba(255, 0, 85, 0.3);
+        flex-direction: column;
+        gap: 0.25rem;
+        font-size: 0.875rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        opacity: 0.8;
     }
 
     .logo {
-        font-size: 1.8rem;
+        font-size: clamp(3rem, 10vw, 7rem);
         font-weight: 900;
-        color: var(--neon-cyan);
-        text-shadow: 0 0 10px var(--neon-cyan);
+        letter-spacing: -0.02em;
+        margin: 1.5rem 0;
+        text-transform: uppercase;
     }
 
-    nav a {
-        color: var(--text-color);
+    .status-badge {
+        display: inline-block;
+        background-color: #ff3e3e;
+        color: #fff;
+        padding: 0.5rem 1.5rem;
+        font-weight: bold;
+        text-transform: uppercase;
+        border-radius: 999px;
+        margin-bottom: 2rem;
+    }
+
+    .platforms {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.75rem;
+    }
+
+    .platform-btn {
+        background: #222;
+        color: #fff;
+        padding: 0.6rem 1.2rem;
+        border-radius: 6px;
         text-decoration: none;
-        margin-left: 20px;
-        font-family: "VT323", monospace;
-        font-size: 1.5rem;
-        transition: color 0.3s;
+        font-size: 0.9rem;
+        transition: background 0.2s ease;
     }
 
-    nav a:hover {
-        color: var(--neon-pink);
+    .platform-btn:hover {
+        background: #333;
     }
 
-    .hero {
-        padding: 100px 0;
-        text-align: center;
+    /* Trailer */
+    .trailer-section {
+        margin: 3rem 0;
+    }
+
+    .video-embed {
         position: relative;
+        padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
+        height: 0;
+        overflow: hidden;
+        border-radius: 12px;
+        background: #000;
     }
 
-    .hero h1 {
-        font-size: 4rem;
-        text-transform: uppercase;
-        letter-spacing: 4px;
-        margin-bottom: 20px;
-        color: var(--text-color);
+    .video-embed iframe {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
     }
 
-    .hero p {
-        font-family: "VT323", monospace;
-        font-size: 1.8rem;
-        color: #8b8ba7;
-        max-width: 600px;
-        margin: 0 auto 40px auto;
+    /* Synopsis */
+    .synopsis {
+        max-width: 800px;
+        margin: 4rem auto;
+        line-height: 1.6;
     }
 
-    .games-section {
-        padding: 60px 0;
+    .summary {
+        font-size: 1.25rem;
+        margin-bottom: 2rem;
     }
 
-    .games-section h2 {
-        font-size: 2rem;
-        margin-bottom: 40px;
-        color: var(--neon-pink);
-        text-transform: uppercase;
+    .taglines p {
+        font-size: 1.5rem;
+        font-weight: bold;
+        margin: 0.5rem 0;
+        color: #ffaa00;
+    }
+
+    /* Gallery */
+    .gallery {
+        margin: 4rem 0;
     }
 
     .grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-        gap: 30px;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 1.5rem;
+        margin-top: 2rem;
+    }
+
+    .card img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 8px;
+        background-color: #1a1a1a;
+    }
+
+    /* Footer */
+    .footer {
+        border-top: 1px solid #222;
+        padding: 3rem 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+        font-size: 0.9rem;
+    }
+
+    .socials {
+        display: flex;
+        justify-content: center;
+        gap: 1.5rem;
+    }
+
+    .socials a,
+    .press-link {
+        color: #888;
+        text-decoration: none;
+        transition: color 0.2s ease;
+    }
+
+    .socials a:hover,
+    .press-link:hover {
+        color: #fff;
+    }
+
+    .content-rating {
+        border: 1px solid #333;
+        display: inline-block;
+        padding: 0.75rem 1.5rem;
+        margin: 0 auto;
+        font-size: 0.8rem;
+        letter-spacing: 0.05em;
     }
 </style>
