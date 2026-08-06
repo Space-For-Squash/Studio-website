@@ -10,6 +10,80 @@
         <meta name="theme-color" content="#0a0a0c" />
         <meta name="color-scheme" content="dark" />
 
+        <!-- Critical first-paint CSS: a hand-maintained mirror of the splash
+             styles in src/App.svelte, so the "Press Start" screen paints
+             without waiting for the app CSS bundle. Keep in sync with
+             App.svelte when styling the splash. -->
+        <style>
+            :root {
+                --neon-yellow: #ffd500;
+                --bg: #0a0a0c;
+                --fg: #f1f1f1;
+            }
+            html,
+            body {
+                margin: 0;
+                padding: 0;
+            }
+            body {
+                background-color: var(--bg);
+                color: var(--fg);
+                font-family:
+                    system-ui,
+                    -apple-system,
+                    BlinkMacSystemFont,
+                    "Segoe UI",
+                    Roboto,
+                    sans-serif;
+            }
+            #app {
+                width: 100%;
+                max-width: none;
+            }
+            #splash-screen {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100vw;
+                height: 100vh;
+                background: #05050a;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                z-index: 999;
+            }
+            .splash-fx {
+                position: absolute;
+                inset: 0;
+                pointer-events: none;
+                z-index: 1;
+            }
+            .film-grain::before {
+                content: "";
+                position: absolute;
+                inset: 0;
+                pointer-events: none;
+                z-index: 20;
+                opacity: 0.09;
+                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+            }
+            .insert-coin-btn {
+                position: relative;
+                z-index: 2;
+                background: transparent;
+                border: 3px solid var(--neon-yellow);
+                color: var(--neon-yellow);
+                font-family: "VT323", ui-monospace, monospace;
+                font-size: 3rem;
+                padding: 10px 30px;
+                cursor: pointer;
+                text-transform: uppercase;
+                box-shadow: 0 0 15px var(--neon-yellow);
+                text-shadow: 0 0 5px var(--neon-yellow);
+            }
+        </style>
+
         <!-- Social sharing -->
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://spaceforsquash.com/" />
@@ -19,6 +93,8 @@
             content="A cosy first-person shop sim by Space for Squash. Uncle Frank's video store is yours now. Coming soon on Steam."
         />
         <meta property="og:image" content="/og-cover.jpg" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
         <meta name="twitter:card" content="summary_large_image" />
 
         <!-- Branded V8 favicon (served from public/, cached by the browser) -->
@@ -29,10 +105,69 @@
         <!-- Fonts: preconnect + only the weights actually used (Orbitron 400/700/900, VT323 400) -->
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+        <!-- Third-party origins the page actually talks to: the embedded
+             trailer (YouTube nocookie) and the Steam wishlist button. -->
+        <link rel="preconnect" href="https://www.youtube-nocookie.com" />
+        <link rel="preconnect" href="https://store.steampowered.com" />
+
+        <!-- Fonts: the stylesheet is preloaded (fetch starts at HTML parse)
+             but applied asynchronously (media=print swap) so it never blocks
+             the splash's first paint — the inlined critical CSS above already
+             styles the splash, and display=swap means text shows in fallback
+             until the woff2s arrive. NOTE: do NOT add <link rel=preload
+             as=font> for the woff2 files — the splash doesn't need them and
+             preloading them steals bandwidth from the JS bundle on slow
+             connections. -->
+        <link
+            rel="preload"
+            as="style"
+            href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=VT323&display=swap"
+        />
         <link
             href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=VT323&display=swap"
             rel="stylesheet"
+            media="print"
+            onload="this.media='all'"
         />
+        <noscript>
+            <link
+                href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=VT323&display=swap"
+                rel="stylesheet"
+            />
+        </noscript>
+
+        <!-- Structured data: VideoGame schema for rich results.
+             Only fields backed by real, announced facts are included — no
+             placeholder release date or trailer embed (a wrong trailer is
+             worse than none). Add releaseDate / trailer.embedUrl when they
+             are officially announced. -->
+        <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "VideoGame",
+            "name": "VIDEO.8",
+            "alternateName": "V8",
+            "description": "A cosy, first-person shop sim set in a sleepy seaside town. Take over Uncle Frank's old video store, restore dusty tapes, curate the shelves, and settle into the slow life.",
+            "genre": ["Simulation", "Adventure"],
+            "gamePlatform": "Steam",
+            "operatingSystem": "PC",
+            "playMode": "SinglePlayer",
+            "applicationCategory": "Game",
+            "keywords": "video store, cozy game, shop sim, Space for Squash",
+            "publisher": {
+                "@type": "Organization",
+                "name": "Space for Squash",
+                "url": "https://spaceforsquash.com"
+            },
+            "trailer": {
+                "@type": "VideoObject",
+                "name": "VIDEO.8 Trailer",
+                "description": "Official trailer for VIDEO.8.",
+                "thumbnailUrl": "https://spaceforsquash.com/og-cover.jpg"
+            }
+        }
+        </script>
     </head>
     <body>
         <div id="app"></div>

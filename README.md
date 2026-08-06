@@ -1,43 +1,74 @@
-# Svelte + Vite
+# VIDEO.8 — Space for Squash landing page
 
-This template should help get you started developing with Svelte in Vite.
+Single-page marketing site for **VIDEO.8** (a cosy video-store shop sim), built with
+Svelte 5 + Vite 8.
 
-## Recommended IDE Setup
+## Scripts
 
-[VS Code](https://code.visualstudio.com/) + [Svelte](https://marketplace.visualstudio.com/items?itemName=svelte.svelte-vscode).
+| Command             | What it does                                    |
+| ------------------- | ----------------------------------------------- |
+| `pnpm dev`          | Start the Vite dev server                       |
+| `pnpm build`        | Production build into `dist/`                   |
+| `pnpm preview`      | Serve the production build locally              |
+| `pnpm make:og-cover`| Regenerate the 1200×630 social card (see below) |
 
-## Need an official Svelte framework?
+## Image pipeline
 
-Check out [SvelteKit](https://github.com/sveltejs/kit#readme), which is also powered by Vite. Deploy anywhere with its serverless-first approach and adapt to various platforms, with out of the box support for TypeScript, SCSS, and Less, and easily-added support for mdsvex, GraphQL, PostCSS, Tailwind CSS, and more.
+All images run through [vite-imagetools](https://github.com/JonasKruckenberg/imagetools)
++ sharp at build time: every asset is resized to several widths and emitted as
+AVIF/WebP/JPEG, and the browser picks the right size/format via `srcset`/`sizes`.
 
-## Technical considerations
+- **Hero banner** (`src/assets/banner/`): widths `640–2560w`, `sizes="100vw"`.
+  The source should be **at least 2560px wide** so the top variant is native-res
+  on 4K / 2×-DPR displays.
+- **Screenshots** (`src/assets/screenshots/`): widths `480–1920w`, auto-discovered
+  via `import.meta.glob` — drop a new `.jpg` in the folder and it appears in the
+  gallery automatically.
+- **Logos** (`src/assets/logos/`): SVGs, rendered in the footer.
 
-**Why use this over SvelteKit?**
+## Social card
 
-- It brings its own routing solution which might not be preferable for some users.
-- It is first and foremost a framework that just happens to use Vite under the hood, not a Vite app.
+`public/og-cover.jpg` is a branded 1200×630 card generated from the hero banner.
+After replacing the banner art, regenerate it:
 
-This template contains as little as possible to get started with Vite + Svelte, while taking into account the developer experience with regards to HMR and intellisense. It demonstrates capabilities on par with the other `create-vite` templates and is a good starting point for beginners dipping their toes into a Vite + Svelte project.
-
-Should you later need the extended capabilities and extensibility provided by SvelteKit, the template has been structured similarly to SvelteKit so that it is easy to migrate.
-
-**Why include `.vscode/extensions.json`?**
-
-Other templates indirectly recommend extensions via the README, but this file allows VS Code to prompt the user to install the recommended extension upon opening the project.
-
-**Why enable `checkJs` in the JS template?**
-
-It is likely that most cases of changing variable types in runtime are likely to be accidental, rather than deliberate. This provides advanced typechecking out of the box. Should you like to take advantage of the dynamically-typed nature of JavaScript, it is trivial to change the configuration.
-
-**Why is HMR not preserving my local component state?**
-
-HMR state preservation comes with a number of gotchas! It has been disabled by default in both `svelte-hmr` and `@sveltejs/vite-plugin-svelte` due to its often surprising behavior. You can read the details [here](https://github.com/sveltejs/svelte-hmr/tree/master/packages/svelte-hmr#preservation-of-local-state).
-
-If you have state that's important to retain within a component, consider creating an external store which would not be replaced by HMR.
-
-```js
-// store.js
-// An extremely simple external store
-import { writable } from 'svelte/store'
-export default writable(0)
+```sh
+pnpm make:og-cover
 ```
+
+(Requires `sharp` — a devDependency — and a font named Liberation Sans or Arial
+on the machine, which is standard on most Linux/CI setups.)
+
+## SEO & static files
+
+- `index.html` carries OG/Twitter tags, `theme-color`, preconnects
+  (fonts, YouTube nocookie, Steam) and a `VideoGame` JSON-LD block.
+  **Update the `releaseDate` and `trailer.embedUrl` fields when the real
+  release date / trailer are known.**
+- `public/robots.txt` + `public/sitemap.xml` target `https://spaceforsquash.com/`.
+
+## Deploy (Vercel)
+
+- `vercel.json` sets caching: hashed `/assets/*` → `max-age=31536000, immutable`;
+  HTML → `s-maxage=60, must-revalidate`; public images/crawler files → short cache.
+- Vercel's edge network already serves gzip + Brotli compression automatically
+  (no config needed); the `gzip:` sizes printed by `vite build` are local
+  estimates only.
+- Static single-page build: `pnpm build` → deploy `dist/` with zero config.
+
+## Performance notes
+
+- LCP: the hero AVIF is `<link rel="preload">`-ed in `<head>`; gallery images are
+  lazy + low-priority; the lightbox paints the cached card image instantly and
+  preloads neighbors on hover/open.
+- `content-visibility: auto` skips painting the below-fold sections until scrolled
+  near.
+- **Splash FCP**: the splash's critical CSS is inlined in `index.html`, and the
+  Google Fonts stylesheet is preloaded but applied async (`media="print"` swap),
+  so the font CSS never blocks the first paint. Do **not** add `<link rel=preload
+  as=font>` for the woff2 files — measured it slows FCP by competing with the JS
+  bundle on slow connections. Keep the inline splash styles in sync with
+  `src/App.svelte`.
+- Run a Lighthouse audit against the local build:
+  `pnpm preview` then
+  `npx lighthouse http://localhost:4173 --only-categories=performance,accessibility,best-practices,seo
+  --chrome-path=/usr/bin/chromium --output=json --output-path=/tmp/lh.json`

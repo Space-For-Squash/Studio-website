@@ -7,7 +7,10 @@
     // resized to a set of widths and emitted as AVIF, WebP and JPEG, so the
     // browser downloads only the right size/format for the viewport. See
     // vite.config.js.
-    import heroPicture from "./assets/banner/banner-test-1.jpg?w=640;960;1280;1600;1920&format=avif;webp;jpg&as=picture";
+    // 2560w variant gives premium (4K / 2x-DPR) displays headroom over the
+    // browser upscaling the 1920w fallback. NOTE: the banner source should be
+    // at least 2560px wide for that variant to be truly native-res.
+    import heroPicture from "./assets/banner/banner-test-1.jpg?w=640;960;1280;1600;1920;2560&format=avif;webp;jpg&as=picture";
 
     /** Shape returned by vite-imagetools' `as=picture` output. */
     interface PictureSet {
@@ -87,6 +90,42 @@
     let startBtn: HTMLButtonElement;
     let splashScreen: HTMLDivElement;
     let landingPage: HTMLDivElement;
+
+    /* ---------- Welcome modal ---------- */
+    // Storefront messages rotated on each open — like a video-store marquee
+    // board cycling its chalkboard specials.
+    const storeMessages = [
+        "Welcome to the Video.8 Store",
+        "New tapes in stock!",
+        "Be kind, rewind.",
+        "The mystery tape is back in",
+        "Members save 10% on rentals",
+        "Return rentals by Friday, please",
+        "Frank would've wanted you to browse",
+        "Fresh popcorn at the counter",
+    ];
+    let welcomeOpen = false;
+    let welcomeMsgIndex = -1;
+    let welcomeCloseBtn: HTMLButtonElement | undefined;
+
+    function openWelcome() {
+        lastFocused = document.activeElement as HTMLElement | null;
+        // Rotate to the next message so the shop says something new each
+        // time it opens (first open shows storeMessages[0]).
+        welcomeMsgIndex = (welcomeMsgIndex + 1) % storeMessages.length;
+        welcomeOpen = true;
+        document.body.style.overflow = "hidden";
+        landingPage.inert = true;
+        tick().then(() => welcomeCloseBtn?.focus());
+    }
+
+    function closeWelcome() {
+        if (!welcomeOpen) return;
+        welcomeOpen = false;
+        document.body.style.overflow = "";
+        landingPage.inert = false;
+        lastFocused?.focus();
+    }
 
     /* ---------- Screenshot lightbox ---------- */
     let lightboxIndex: number | null = null;
@@ -324,10 +363,16 @@
     }
 
     function onLightboxKeydown(event: KeyboardEvent) {
-        if (lightboxIndex === null) return;
         if (event.key === "Escape") {
-            closeLightbox();
-        } else if (event.key === "ArrowRight") {
+            if (welcomeOpen) {
+                closeWelcome();
+            } else if (lightboxIndex !== null) {
+                closeLightbox();
+            }
+            return;
+        }
+        if (lightboxIndex === null) return;
+        if (event.key === "ArrowRight") {
             event.preventDefault();
             nextSlide();
         } else if (event.key === "ArrowLeft") {
@@ -337,8 +382,12 @@
     }
 
     onMount(() => {
+        // Retro flicker on the splash button. The floor is 0.6 (not lower)
+        // so the yellow text never blends into the dark backdrop enough to
+        // fail the 3:1 large-text contrast ratio mid-pulse — Lighthouse
+        // samples the button at random animation phases and flagged 0.3.
         const pulseAnimation = animate(startBtn, {
-            opacity: [1, 0.3],
+            opacity: [1, 0.6],
             duration: 800,
             alternate: true,
             loop: true,
@@ -522,7 +571,22 @@
     <!-- 2. SYNOPSIS & FLAVOR TEXT -->
     <section class="synopsis">
         <div class="taglines">
-            <p class="tagline-main wordmark-fill">V8</p>
+            <div class="tagline-row">
+                <p class="tagline-main wordmark-fill">V8</p>
+                <button
+                    class="store-enter-btn"
+                    aria-label="Open the Video.8 store"
+                    on:click={openWelcome}
+                >
+                    <!-- Marquee: the track holds two identical halves so the
+                         translateX(-50%) loop is seamless. aria-hidden +
+                         aria-label keep the screen-reader name clean. -->
+                    <span class="store-enter-track" aria-hidden="true">
+                        <span class="store-enter-item">OPEN ▶</span>
+                        <span class="store-enter-item">OPEN ▶</span>
+                    </span>
+                </button>
+            </div>
             <p class="tagline-sub">
                 Frank is missing. The tape is playing. Someone's watching..
             </p>
@@ -659,6 +723,31 @@
         </div>
     </footer>
 </div>
+
+<!-- Welcome modal (outside .site-container, like the lightbox) -->
+{#if welcomeOpen}
+    <div
+        class="welcome-overlay"
+        role="dialog"
+        aria-modal="true"
+        aria-label={storeMessages[welcomeMsgIndex]}
+        on:click={(e) => {
+            if (e.target === e.currentTarget) closeWelcome();
+        }}
+    >
+        <div class="welcome-fx film-grain" aria-hidden="true"></div>
+        <div class="welcome-panel">
+            <p class="welcome-text">{storeMessages[welcomeMsgIndex]}</p>
+            <button
+                class="welcome-close"
+                bind:this={welcomeCloseBtn}
+                on:click={closeWelcome}
+            >
+                Close
+            </button>
+        </div>
+    </div>
+{/if}
 
 <!-- Screenshot lightbox (outside .site-container so it renders independently) -->
 {#if lightboxIndex !== null && screenshots[lightboxIndex]}
@@ -978,9 +1067,13 @@
     @media (prefers-reduced-motion: reduce) {
         .glow-flicker,
         .badge-dot,
+        .store-enter-track,
         .lightbox,
         .lightbox-frame,
-        .lightbox-pan-hint {
+        .lightbox-pan-hint,
+        .welcome-overlay,
+        .welcome-panel,
+        .welcome-text::after {
             animation: none;
         }
     }
@@ -1016,11 +1109,14 @@
         position: absolute;
         inset: 0;
         z-index: 10;
+        /* The fade reaches solid page-dark well above the hero's bottom edge
+           (82%), so the hero melts seamlessly into the synopsis section's
+           #0a0a0c background instead of showing a color seam at the edge. */
         background: linear-gradient(
             to bottom,
             rgba(10, 10, 12, 0.45) 0%,
-            rgba(10, 10, 12, 0.75) 55%,
-            #0a0a0c 100%
+            rgba(10, 10, 12, 0.78) 55%,
+            #0a0a0c 82%
         );
     }
 
@@ -1040,8 +1136,8 @@
                 transparent 70%
             ),
             radial-gradient(
-                60% 50% at 50% 100%,
-                rgba(255, 0, 127, 0.18),
+                50% 34% at 50% 66%,
+                rgba(255, 0, 127, 0.14),
                 transparent 70%
             );
     }
@@ -1215,12 +1311,76 @@
         text-align: center;
     }
 
+    .tagline-row {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1.25rem;
+        margin: 0 0 0.75rem;
+    }
+
     .tagline-main {
         font-family: "Orbitron", sans-serif;
         font-weight: 900;
         font-size: clamp(2.5rem, 6vw, 4rem);
         line-height: 1;
-        margin: 0 0 0.75rem;
+        margin: 0;
+    }
+
+    .store-enter-btn {
+        position: relative;
+        width: 7.5rem;
+        max-width: 100%;
+        overflow: hidden;
+        font-family: "VT323", monospace;
+        font-size: 1.1rem;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--neon-yellow);
+        background: transparent;
+        border: 2px solid rgba(255, 213, 0, 0.6);
+        border-radius: 8px;
+        padding: 0.25rem 0.9rem;
+        cursor: pointer;
+        box-shadow: 0 0 10px -4px rgba(255, 213, 0, 0.4);
+        transition:
+            background 0.2s ease,
+            box-shadow 0.2s ease,
+            transform 0.2s ease;
+    }
+
+    /* Neon-marquee label: a scrolling "OPEN ▶" that draws the eye to the
+       store entry point. Two identical halves make the -50% loop seamless. */
+    .store-enter-track {
+        display: inline-flex;
+        align-items: center;
+        white-space: nowrap;
+        animation: store-marquee 5.5s linear infinite;
+    }
+
+    .store-enter-item {
+        flex: 0 0 auto;
+        padding: 0 1.75rem;
+    }
+
+    @keyframes store-marquee {
+        from {
+            transform: translateX(0);
+        }
+        to {
+            transform: translateX(-50%);
+        }
+    }
+
+    .store-enter-btn:hover {
+        background: rgba(255, 213, 0, 0.15);
+        box-shadow: 0 0 18px -4px rgba(255, 213, 0, 0.7);
+        transform: translateY(-1px);
+    }
+
+    .store-enter-btn:focus-visible {
+        outline: 2px solid var(--neon-yellow);
+        outline-offset: 2px;
     }
 
     .tagline-sub {
@@ -1315,6 +1475,98 @@
         height: 100%;
         object-fit: cover;
         display: block;
+    }
+
+    /* ---------- Welcome modal ---------- */
+    .welcome-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(5, 5, 10, 0.95);
+        animation: lightbox-fade 0.2s ease;
+    }
+
+    .welcome-fx {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 1;
+    }
+
+    .welcome-panel {
+        position: relative;
+        z-index: 2;
+        border: 2px solid rgba(255, 213, 0, 0.6);
+        border-radius: 12px;
+        background: rgba(10, 10, 12, 0.92);
+        box-shadow: 0 0 60px -12px rgba(255, 213, 0, 0.35);
+        padding: 3rem 4rem;
+        max-width: min(88vw, 640px);
+        text-align: center;
+        box-sizing: border-box;
+        animation: lightbox-pop 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .welcome-text {
+        font-family: "VT323", monospace;
+        font-size: clamp(1.8rem, 5vw, 3.2rem);
+        line-height: 1.1;
+        letter-spacing: 0.05em;
+        color: var(--neon-yellow);
+        text-shadow: 0 0 12px rgba(255, 213, 0, 0.5);
+        margin: 0 0 2rem;
+    }
+
+    /* Blinking terminal-style cursor (CSS-drawn block, no font dependency). */
+    .welcome-text::after {
+        content: "";
+        display: inline-block;
+        width: 0.55em;
+        height: 1.05em;
+        margin-left: 0.2em;
+        vertical-align: -0.12em;
+        background: currentColor;
+        animation: welcome-blink 1.1s steps(1) infinite;
+    }
+
+    @keyframes welcome-blink {
+        0%,
+        49% {
+            opacity: 1;
+        }
+        50%,
+        100% {
+            opacity: 0;
+        }
+    }
+
+    .welcome-close {
+        font-family: "VT323", monospace;
+        font-size: 1.2rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--neon-yellow);
+        background: transparent;
+        border: 2px solid rgba(255, 213, 0, 0.6);
+        border-radius: 8px;
+        padding: 0.4rem 1.6rem;
+        cursor: pointer;
+        transition:
+            background 0.2s ease,
+            box-shadow 0.2s ease;
+    }
+
+    .welcome-close:hover {
+        background: rgba(255, 213, 0, 0.15);
+        box-shadow: 0 0 18px -4px rgba(255, 213, 0, 0.7);
+    }
+
+    .welcome-close:focus-visible {
+        outline: 2px solid var(--neon-yellow);
+        outline-offset: 2px;
     }
 
     /* ---------- Lightbox ---------- */
