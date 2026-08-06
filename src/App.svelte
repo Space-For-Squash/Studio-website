@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { onMount } from "svelte";
+    import { onMount, tick } from "svelte";
     import { animate, createTimeline } from "animejs";
     import { stagger } from "animejs/utils";
 
@@ -88,6 +88,254 @@
     let splashScreen: HTMLDivElement;
     let landingPage: HTMLDivElement;
 
+    /* ---------- Screenshot lightbox ---------- */
+    let lightboxIndex: number | null = null;
+    let closeBtn: HTMLButtonElement | undefined;
+    let lastFocused: HTMLElement | null = null;
+    let touchStartX = 0;
+    let mainLoaded = false;
+
+    // Zoom / pan state for inspecting fine details.
+    const ZOOM_LEVEL = 2.5;
+    const ZOOM_MAX = 4;
+    let scale = 1;
+    let panX = 0;
+    let panY = 0;
+    let frameW = 0;
+    let frameH = 0;
+    let frameEl: HTMLDivElement | undefined;
+    let isPanning = false;
+    let isWheelZooming = false;
+    let wheelTimer: number | undefined;
+    let dragMoved = false;
+    let showPanHint = false;
+    let panHintTimer: number | undefined;
+    let panStartX = 0;
+    let panStartY = 0;
+    let startPanX = 0;
+    let startPanY = 0;
+
+    // Full-res screenshot URLs that have already been preloaded, so we never
+    // request the same variant twice.
+    const preloaded = new Set<string>();
+
+    function preloadScreenshot(index: number) {
+        const picture = screenshots[index]?.picture;
+        if (!picture) return;
+        // A preload <link> with a type + imagesrcset only fetches the format
+        // the browser actually supports, using the same srcset the lightbox
+        // renders with — so the preview is already downloaded when it opens.
+        preloadPicture(picture.sources.avif, "image/avif");
+        preloadPicture(picture.sources.webp, "image/webp");
+        preloadPicture(picture.sources.jpg, "image/jpeg");
+    }
+
+    function preloadPicture(srcset: string, type: string) {
+        if (preloaded.has(type + srcset)) return;
+        preloaded.add(type + srcset);
+        const link = document.createElement("link");
+        link.rel = "preload";
+        link.as = "image";
+        link.type = type;
+        link.imagesrcset = srcset;
+        link.imagesizes = "min(85vw, 1600px)";
+        document.head.appendChild(link);
+    }
+
+    function preloadAround(index: number) {
+        preloadScreenshot(index);
+        preloadScreenshot((index - 1 + screenshots.length) % screenshots.length);
+        preloadScreenshot((index + 1) % screenshots.length);
+    }
+
+    function openLightbox(index: number) {
+        // Reopening the already-open slide is a no-op (insurance against any
+        // future caller — otherwise the keyed frame wouldn't re-render and the
+        // loaded image would stay hidden behind mainLoaded = false).
+        if (lightboxIndex === index) return;
+        lastFocused = document.activeElement as HTMLElement | null;
+        mainLoaded = false;
+        resetZoom();
+        lightboxIndex = index;
+        // Lock scroll + make the page behind the modal unfocusable (focus trap).
+        document.body.style.overflow = "hidden";
+        landingPage.inert = true;
+        // Start the current + neighbouring full-res images downloading now.
+        preloadAround(index);
+        // Focus the close button after the overlay is in the DOM.
+        tick().then(() => closeBtn?.focus());
+    }
+
+    function closeLightbox() {
+        if (lightboxIndex === null) return;
+        endPan();
+        lightboxIndex = null;
+        document.body.style.overflow = "";
+        landingPage.inert = false;
+        lastFocused?.focus();
+    }
+
+    function nextSlide() {
+        if (lightboxIndex === null) return;
+        endPan();
+        mainLoaded = false;
+        resetZoom();
+        lightboxIndex = (lightboxIndex + 1) % screenshots.length;
+        preloadAround(lightboxIndex);
+    }
+
+    function prevSlide() {
+        if (lightboxIndex === null) return;
+        endPan();
+        mainLoaded = false;
+        resetZoom();
+        lightboxIndex = (lightboxIndex - 1 + screenshots.length) % screenshots.length;
+        preloadAround(lightboxIndex);
+    }
+
+    // Fade the sharp layer in only if this <img> is still the one on screen
+    // (a detached slide's late load must not flip the flag for the new slide).
+    function onMainImageLoad(event: Event) {
+        if ((event.currentTarget as HTMLElement).isConnected) mainLoaded = true;
+    }
+
+    /* ---------- Zoom & pan ---------- */
+    function measureFrame() {
+        if (!frameEl) return;
+        // offsetWidth/offsetHeight are transform-independent layout sizes —
+        // getBoundingClientRect would return the zoomed rect once scaled up
+        // and inflate the pan bounds.
+        frameW = frameEl.offsetWidth;
+        frameH = frameEl.offsetHeight;
+    }
+
+    function resetZoom() {
+        scale = 1;
+        panX = 0;
+        panY = 0;
+        showPanHint = false;
+        window.clearTimeout(panHintTimer);
+    }
+
+    // Keep the panned image inside its bounds: at scale s with the transform
+    // origin at the centre, the image can slide at most (s-1) * size / 2. */
+    function clampPan() {
+        if (scale <= 1) {
+            panX = 0;
+            panY = 0;
+            return;
+        }
+        const maxX = Math.max(0, ((scale - 1) * frameW) / 2);
+        const maxY = Math.max(0, ((scale - 1) * frameH) / 2);
+        panX = Math.min(maxX, Math.max(-maxX, panX));
+        panY = Math.min(maxY, Math.max(-maxY, panY));
+    }
+
+    function toggleZoom() {
+        if (scale > 1) {
+            resetZoom();
+        } else {
+            measureFrame();
+            // Zoom so the image spans the viewport width, with ~20% extra
+            // overflow so there is actually room to pan around it. (A zoom
+            // that matches the screen exactly leaves nothing to pan.)
+            scale =
+                frameW > 0
+                    ? Math.min(ZOOM_MAX, Math.max(1.15, (window.innerWidth / frameW) * 1.2))
+                    : ZOOM_LEVEL;
+            panX = 0;
+            panY = 0;
+            showPanHint = true;
+            window.clearTimeout(panHintTimer);
+            panHintTimer = window.setTimeout(() => {
+                showPanHint = false;
+            }, 2600);
+        }
+    }
+
+    function onFramePointerDown(event: PointerEvent) {
+        if (event.pointerType === "mouse" && event.button !== 0) return;
+        // Capture the pointer so every move/up lands on this element even if
+        // the cursor leaves it mid-drag (and so nothing else can steal the
+        // gesture, e.g. the browser's native image drag).
+        try {
+            (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+        } catch {
+            /* pointer already released */
+        }
+        isPanning = true;
+        dragMoved = false;
+        panStartX = event.clientX;
+        panStartY = event.clientY;
+        startPanX = panX;
+        startPanY = panY;
+        measureFrame();
+    }
+
+    function onFramePointerMove(event: PointerEvent) {
+        if (!isPanning) return;
+        const dx = event.clientX - panStartX;
+        const dy = event.clientY - panStartY;
+        // 8px so micro-jitters while panning don't count as a click (which
+        // would accidentally toggle the zoom back out).
+        if (Math.abs(dx) > 8 || Math.abs(dy) > 8) {
+            dragMoved = true;
+            // They found the pan gesture — drop the hint.
+            if (showPanHint) {
+                showPanHint = false;
+                window.clearTimeout(panHintTimer);
+            }
+        }
+        if (scale > 1) {
+            panX = startPanX + dx;
+            panY = startPanY + dy;
+            clampPan();
+        }
+    }
+
+    function endPan() {
+        isPanning = false;
+    }
+
+    function onFramePointerUp() {
+        if (!isPanning) return;
+        endPan();
+        // A click (no drag) toggles zoom in/out.
+        if (!dragMoved) toggleZoom();
+    }
+
+    function onFrameWheel(event: WheelEvent) {
+        const factor = event.deltaY < 0 ? 1.12 : 1 / 1.12;
+        const next = Math.min(ZOOM_MAX, Math.max(1, scale * factor));
+        // Skip the easing transition while the wheel keeps firing so rapid
+        // scrolling doesn't feel laggy; re-enable it shortly after.
+        isWheelZooming = true;
+        window.clearTimeout(wheelTimer);
+        wheelTimer = window.setTimeout(() => {
+            isWheelZooming = false;
+        }, 160);
+        if (next === 1) {
+            resetZoom();
+            return;
+        }
+        scale = next;
+        measureFrame();
+        clampPan();
+    }
+
+    function onLightboxKeydown(event: KeyboardEvent) {
+        if (lightboxIndex === null) return;
+        if (event.key === "Escape") {
+            closeLightbox();
+        } else if (event.key === "ArrowRight") {
+            event.preventDefault();
+            nextSlide();
+        } else if (event.key === "ArrowLeft") {
+            event.preventDefault();
+            prevSlide();
+        }
+    }
+
     onMount(() => {
         const pulseAnimation = animate(startBtn, {
             opacity: [1, 0.3],
@@ -97,7 +345,15 @@
             ease: "inOutSine",
         });
 
-        return () => pulseAnimation.pause();
+        window.addEventListener("keydown", onLightboxKeydown);
+
+        return () => {
+            pulseAnimation.pause();
+            window.removeEventListener("keydown", onLightboxKeydown);
+            // Tidy up in case the component unmounts while the lightbox is open.
+            document.body.style.overflow = "";
+            if (landingPage) landingPage.inert = false;
+        };
     });
 
     function startOrchestrationTimeline() {
@@ -163,6 +419,20 @@
 
 </script>
 
+<svelte:head>
+    <!-- Preload the LCP image (hero AVIF) so it starts downloading before
+         the CSS/fonts parse. imagesrcset/imagesizes mirror the picture's
+         srcset so the right candidate is fetched for the viewport. -->
+    <link
+        rel="preload"
+        as="image"
+        type="image/avif"
+        imagesrcset={heroPicture.sources.avif}
+        imagesizes="100vw"
+        fetchpriority="high"
+    />
+</svelte:head>
+
 <div id="splash-screen" bind:this={splashScreen}>
     <div class="splash-fx film-grain" aria-hidden="true"></div>
     <button
@@ -193,7 +463,13 @@
                 srcset={heroPicture.sources.jpg}
                 sizes="100vw"
             />
-            <img src={heroPicture.img.src} alt="" class="hero-bg-img" />
+            <img
+                src={heroPicture.img.src}
+                alt=""
+                class="hero-bg-img"
+                fetchpriority="high"
+                decoding="async"
+            />
         </picture>
 
         <div class="hero-gradient" aria-hidden="true"></div>
@@ -277,6 +553,7 @@
                 frameborder="0"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowfullscreen
+                loading="lazy"
             >
             </iframe>
         </div>
@@ -285,10 +562,22 @@
     <!-- 4. SCREENSHOT GALLERY -->
     <section class="gallery">
         <div class="grid">
-            {#each screenshots as img}
+            {#each screenshots as img, i}
                 <div
                     class="card"
                     style={`aspect-ratio: ${img.width} / ${img.height}`}
+                    role="button"
+                    tabindex="0"
+                    aria-label={`View screenshot ${i + 1}`}
+                    on:mouseenter={() => preloadScreenshot(i)}
+                    on:focus={() => preloadScreenshot(i)}
+                    on:click={() => openLightbox(i)}
+                    on:keydown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            openLightbox(i);
+                        }
+                    }}
                 >
                     <picture>
                         <source
@@ -310,6 +599,8 @@
                             src={img.picture.img.src}
                             alt={img.alt}
                             loading="lazy"
+                            fetchpriority="low"
+                            decoding="async"
                             width={img.width}
                             height={img.height}
                         />
@@ -368,6 +659,157 @@
         </div>
     </footer>
 </div>
+
+<!-- Screenshot lightbox (outside .site-container so it renders independently) -->
+{#if lightboxIndex !== null && screenshots[lightboxIndex]}
+    {@const current = screenshots[lightboxIndex]}
+    <div
+        class="lightbox"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Screenshot preview"
+        on:click={(e) => {
+            // Only close when the backdrop itself is clicked — never when a
+            // child button's click bubbles up.
+            if (e.target === e.currentTarget) closeLightbox();
+        }}
+    >
+        <button
+            class="lightbox-btn lightbox-close"
+            bind:this={closeBtn}
+            aria-label="Close preview"
+            on:click={closeLightbox}
+        >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+        </button>
+
+        <button
+            class="lightbox-btn lightbox-nav lightbox-prev"
+            aria-label="Previous screenshot"
+            on:click={prevSlide}
+        >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+        </button>
+
+        <figure
+            class="lightbox-stage"
+            on:click|stopPropagation
+            on:touchstart|preventDefault={(e) => {
+                touchStartX = e.changedTouches[0].clientX;
+            }}
+            on:touchend={(e) => {
+                // When zoomed, drags pan the image instead of cycling slides.
+                if (scale > 1) return;
+                const dx = e.changedTouches[0].clientX - touchStartX;
+                if (Math.abs(dx) > 48) {
+                    dx > 0 ? prevSlide() : nextSlide();
+                }
+            }}
+        >
+            {#key lightboxIndex}
+                <div
+                    class="lightbox-frame"
+                    style={`aspect-ratio: ${current.width} / ${current.height}; max-width: min(88vw, calc(78vh * ${current.width} / ${current.height}))`}
+                >
+                    <div
+                        class="lightbox-zoom"
+                        bind:this={frameEl}
+                        class:is-zoomed={scale > 1}
+                        class:is-panning={isPanning}
+                        role="button"
+                        tabindex="0"
+                        aria-label="Zoom screenshot (click to zoom, drag to pan)"
+                        style={`transform: translate(${panX}px, ${panY}px) scale(${scale}); transition: ${isPanning || isWheelZooming ? "none" : "transform 0.25s ease"};`}
+                        on:pointerdown={onFramePointerDown}
+                        on:pointermove={onFramePointerMove}
+                        on:pointerup={onFramePointerUp}
+                        on:pointercancel={onFramePointerUp}
+                        on:wheel|preventDefault={onFrameWheel}
+                        on:keydown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                toggleZoom();
+                            }
+                        }}
+                    >
+                    <!-- Instant layer: the card-resolution image, already in
+                         the browser cache from the lazy-loaded gallery, so the
+                         preview paints immediately on open/cycle. -->
+                    <picture class="lightbox-ghost" aria-hidden="true">
+                        <source
+                            type="image/avif"
+                            srcset={current.picture.sources.avif}
+                            sizes={gallerySizes}
+                        />
+                        <source
+                            type="image/webp"
+                            srcset={current.picture.sources.webp}
+                            sizes={gallerySizes}
+                        />
+                        <source
+                            type="image/jpeg"
+                            srcset={current.picture.sources.jpg}
+                            sizes={gallerySizes}
+                        />
+                        <img
+                            src={current.picture.img.src}
+                            alt=""
+                            class="lightbox-img"
+                            decoding="async"
+                            draggable="false"
+                        />
+                    </picture>
+                    <!-- Sharp layer: the full-res variant, faded in over the
+                         ghost as soon as it has loaded. -->
+                    <picture class="lightbox-main">
+                        <source
+                            type="image/avif"
+                            srcset={current.picture.sources.avif}
+                            sizes="min(85vw, 1600px)"
+                        />
+                        <source
+                            type="image/webp"
+                            srcset={current.picture.sources.webp}
+                            sizes="min(85vw, 1600px)"
+                        />
+                        <source
+                            type="image/jpeg"
+                            srcset={current.picture.sources.jpg}
+                            sizes="min(85vw, 1600px)"
+                        />
+                        <img
+                            src={current.picture.img.src}
+                            alt={current.alt}
+                            class="lightbox-img"
+                            class:is-loaded={mainLoaded}
+                            on:load={onMainImageLoad}
+                            decoding="async"
+                            fetchpriority="high"
+                            draggable="false"
+                        />
+                    </picture>
+                    </div>
+                </div>
+            {/key}
+            <figcaption class="lightbox-count" aria-live="polite">
+                {lightboxIndex + 1} / {screenshots.length}
+            </figcaption>
+            {#if showPanHint}
+                <span class="lightbox-pan-hint" aria-hidden="true"
+                    >Drag to pan</span
+                >
+            {/if}
+        </figure>
+
+        <button
+            class="lightbox-btn lightbox-nav lightbox-next"
+            aria-label="Next screenshot"
+            on:click={nextSlide}
+        >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+        </button>
+    </div>
+{/if}
 
 <style>
     :global(:root) {
@@ -535,7 +977,10 @@
 
     @media (prefers-reduced-motion: reduce) {
         .glow-flicker,
-        .badge-dot {
+        .badge-dot,
+        .lightbox,
+        .lightbox-frame,
+        .lightbox-pan-hint {
             animation: none;
         }
     }
@@ -818,6 +1263,18 @@
         height: 100%;
     }
 
+    /* ---------- Off-screen render skipping ---------- */
+    /* Below-the-fold sections skip painting until they scroll near the
+       viewport; contain-intrinsic-size reserves an estimated height so the
+       scrollbar doesn't jump. */
+    .synopsis,
+    .trailer-section,
+    .gallery,
+    .footer {
+        content-visibility: auto;
+        contain-intrinsic-size: auto 1000px;
+    }
+
     /* ---------- Gallery ---------- */
     .gallery {
         max-width: 1200px;
@@ -835,10 +1292,16 @@
         border: 1px solid transparent;
         border-radius: 12px;
         overflow: hidden;
+        cursor: zoom-in;
         transition:
             transform 0.25s ease,
             border-color 0.25s ease,
             box-shadow 0.25s ease;
+    }
+
+    .card:focus-visible {
+        outline: 2px solid var(--neon-yellow);
+        outline-offset: 2px;
     }
 
     .card:hover {
@@ -852,6 +1315,237 @@
         height: 100%;
         object-fit: cover;
         display: block;
+    }
+
+    /* ---------- Lightbox ---------- */
+    .lightbox {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(5, 5, 10, 0.92);
+        backdrop-filter: blur(8px);
+        animation: lightbox-fade 0.2s ease;
+    }
+
+    @keyframes lightbox-fade {
+        from {
+            opacity: 0;
+        }
+        to {
+            opacity: 1;
+        }
+    }
+
+    .lightbox-btn {
+        position: absolute;
+        z-index: 1001;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 213, 0, 0.5);
+        background: rgba(10, 10, 12, 0.7);
+        color: var(--neon-yellow);
+        cursor: pointer;
+        transition:
+            transform 0.2s ease,
+            background 0.2s ease,
+            box-shadow 0.2s ease;
+    }
+
+    .lightbox-btn svg {
+        width: 22px;
+        height: 22px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .lightbox-btn:hover {
+        transform: scale(1.08);
+        background: rgba(255, 213, 0, 0.15);
+        box-shadow: 0 0 18px -2px rgba(255, 213, 0, 0.6);
+    }
+
+    .lightbox-btn:focus-visible {
+        outline: 2px solid var(--neon-yellow);
+        outline-offset: 2px;
+    }
+
+    .lightbox-close {
+        top: 1.25rem;
+        right: 1.25rem;
+    }
+
+    .lightbox-prev {
+        left: 1.25rem;
+        top: 50%;
+        transform: translateY(-50%);
+    }
+
+    .lightbox-next {
+        right: 1.25rem;
+        top: 50%;
+        transform: translateY(-50%);
+    }
+
+    .lightbox-prev:hover,
+    .lightbox-next:hover {
+        transform: translateY(-50%) scale(1.2);
+    }
+
+    /* Icon-only nav arrows: no border or pill background — just the glyph. */
+    .lightbox-nav {
+        border: none;
+        background: transparent;
+        transition:
+            transform 0.2s ease,
+            filter 0.2s ease;
+    }
+
+    .lightbox-nav svg {
+        width: 30px;
+        height: 30px;
+    }
+
+    .lightbox-nav:hover,
+    .lightbox-nav:focus-visible {
+        background: transparent;
+        box-shadow: none;
+        filter: drop-shadow(0 0 10px rgba(255, 213, 0, 0.75));
+    }
+
+    .lightbox-stage {
+        margin: 0;
+        width: min(88vw, 1600px);
+        max-height: 86vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    /* The frame always renders at the largest box the viewport allows
+       (≤88vw wide, ≤78vh tall) at the image's own aspect ratio, set inline
+       via `aspect-ratio` + a height-derived max-width cap. That makes the
+       preview fill the screen regardless of the cached placeholder's source
+       resolution. */
+    .lightbox-frame {
+        position: relative;
+        width: 100%;
+        animation: lightbox-pop 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Both layers stretch to fill the frame; object-fit: contain keeps the
+       image's aspect ratio inside the bordered box. */
+    .lightbox-frame picture {
+        position: absolute;
+        inset: 0;
+        display: block;
+    }
+
+    .lightbox-frame .lightbox-img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        border-radius: 12px;
+        /* Never let the browser's native image drag hijack panning. */
+        -webkit-user-drag: none;
+    }
+
+    /* Zoom/pan target: scales + translates the image. Cursor reflects the
+       state, and touch-action hands drags over to our pointer handlers. */
+    .lightbox-zoom {
+        position: absolute;
+        inset: 0;
+        cursor: zoom-in;
+        user-select: none;
+        touch-action: manipulation;
+        will-change: transform;
+    }
+
+    .lightbox-zoom.is-zoomed {
+        cursor: grab;
+        touch-action: none;
+    }
+
+    .lightbox-zoom.is-zoomed.is-panning {
+        cursor: grabbing;
+    }
+
+    .lightbox-zoom:focus-visible {
+        outline: 2px solid var(--neon-yellow);
+        outline-offset: 2px;
+        border-radius: 12px;
+    }
+
+    /* Sharp layer fades in over the ghost once loaded. */
+    .lightbox-main .lightbox-img {
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .lightbox-main .lightbox-img.is-loaded {
+        opacity: 1;
+    }
+
+    @keyframes lightbox-pop {
+        from {
+            opacity: 0;
+            transform: scale(0.96);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    .lightbox-count {
+        font-family: "VT323", monospace;
+        font-size: 1.3rem;
+        letter-spacing: 0.15em;
+        color: var(--neon-yellow);
+    }
+
+    .lightbox-pan-hint {
+        font-family: "VT323", monospace;
+        font-size: 1.1rem;
+        letter-spacing: 0.1em;
+        color: rgba(255, 213, 0, 0.85);
+        padding: 0.15rem 0.85rem;
+        border: 1px solid rgba(255, 213, 0, 0.35);
+        border-radius: 999px;
+        animation: pan-hint-fade 2.6s ease forwards;
+    }
+
+    @keyframes pan-hint-fade {
+        0%,
+        55% {
+            opacity: 1;
+        }
+        100% {
+            opacity: 0;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .lightbox-prev {
+            left: 0.75rem;
+        }
+        .lightbox-next {
+            right: 0.75rem;
+        }
+        .lightbox-close {
+            top: 0.75rem;
+            right: 0.75rem;
+        }
     }
 
     /* ---------- Footer ---------- */
