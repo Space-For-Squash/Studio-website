@@ -71,16 +71,92 @@
             .insert-coin-btn {
                 position: relative;
                 z-index: 2;
-                background: transparent;
+                background: #05050a;
                 border: 3px solid var(--neon-yellow);
+                border-radius: 0;
                 color: var(--neon-yellow);
                 font-family: "VT323", ui-monospace, monospace;
                 font-size: 3rem;
-                padding: 10px 30px;
+                padding: 14px 38px;
                 cursor: pointer;
                 text-transform: uppercase;
                 box-shadow: 0 0 15px var(--neon-yellow);
-                text-shadow: 0 0 5px var(--neon-yellow);
+                overflow: hidden;
+                isolation: isolate;
+                transition: box-shadow 0.2s ease;
+            }
+            .insert-coin-btn:hover {
+                box-shadow: 0 0 28px -2px var(--neon-yellow);
+            }
+            .insert-coin-liquid {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                aspect-ratio: 1;
+                border-radius: 50%;
+                background: var(--neon-yellow);
+                box-shadow: 0 0 20px rgba(255, 213, 0, 0.9);
+                transform: translate(
+                    calc(var(--liquid-x, -999px) - 50%),
+                    calc(var(--liquid-y, -999px) - 50%)
+                );
+                transition:
+                    transform 0.12s ease-out,
+                    opacity 0.15s ease;
+                mix-blend-mode: difference;
+                pointer-events: none;
+                opacity: 0;
+                z-index: 2;
+            }
+            .insert-coin-btn:hover .insert-coin-liquid {
+                opacity: 1;
+            }
+            .insert-coin-ring {
+                position: absolute;
+                left: var(--ring-x, 50%);
+                top: var(--ring-y, 50%);
+                width: 40px;
+                height: 40px;
+                margin-left: -20px;
+                margin-top: -20px;
+                border-radius: 50%;
+                border: 3px solid var(--neon-yellow);
+                box-shadow: 0 0 12px var(--neon-yellow);
+                mix-blend-mode: difference;
+                opacity: 0;
+                pointer-events: none;
+                z-index: 2;
+            }
+            .insert-coin-btn.ring-burst .insert-coin-ring {
+                animation: liquid-ring 0.38s ease-out;
+            }
+            @keyframes liquid-ring {
+                0% {
+                    opacity: 0.9;
+                    transform: scale(0.3);
+                }
+                100% {
+                    opacity: 0;
+                    transform: scale(3);
+                }
+            }
+            .insert-coin-label {
+                position: relative;
+                z-index: 1;
+            }
+            .insert-coin-btn:focus-visible {
+                outline: 3px solid var(--neon-yellow);
+                outline-offset: 3px;
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .insert-coin-liquid,
+                .insert-coin-ring {
+                    display: none;
+                }
+                .insert-coin-btn:hover {
+                    box-shadow: 0 0 28px -2px var(--neon-yellow);
+                }
             }
         </style>
 
@@ -92,10 +168,13 @@
             property="og:description"
             content="A cosy first-person shop sim by Space for Squash. Uncle Frank's video store is yours now. Coming soon on Steam."
         />
-        <meta property="og:image" content="/og-cover.jpg" />
+        <!-- Absolute URLs: some crawlers/share clients don't resolve
+             relative og:image paths against og:url. -->
+        <meta property="og:image" content="https://spaceforsquash.com/og-cover.jpg" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
         <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:image" content="https://spaceforsquash.com/og-cover.jpg" />
 
         <!-- Branded V8 favicon (served from public/, cached by the browser) -->
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
