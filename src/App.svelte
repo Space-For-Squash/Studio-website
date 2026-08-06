@@ -843,8 +843,8 @@
 
     .card:hover {
         transform: translateY(-4px);
-        border-color: rgba(0, 243, 255, 0.5);
-        box-shadow: 0 14px 40px -14px rgba(0, 243, 255, 0.35);
+        border-color: rgba(255, 213, 0, 0.6);
+        box-shadow: 0 14px 40px -14px rgba(255, 213, 0, 0.35);
     }
 
     .card img {
