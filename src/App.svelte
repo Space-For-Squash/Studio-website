@@ -1,351 +1,444 @@
-<script>
-  // Dynamic data for platform links, screenshots, and social icons
-  const platforms = [
-    { name: 'Steam', url: '#' },
-  ];
+<script lang="ts">
+    import { onMount } from "svelte";
+    import { animate, createTimeline } from "animejs";
+    import { stagger } from "animejs/utils";
 
-  const globImages = import.meta.glob('/src/assets/screenshots/*.jpg', {
-    eager: true,
-    import: 'default'
-  });
+    // Site data (links, socials, media) lives in src/content.js;
+    // section markup lives in src/components/.
+    import { heroPicture, screenshots } from "./content";
+    import Hero from "./components/Hero.svelte";
+    import Synopsis from "./components/Synopsis.svelte";
+    import Trailer from "./components/Trailer.svelte";
+    import Gallery from "./components/Gallery.svelte";
+    import Lightbox from "./components/Lightbox.svelte";
+    import WelcomeModal from "./components/WelcomeModal.svelte";
+    import Footer from "./components/Footer.svelte";
 
-  const screenshots = Object.entries(globImages).map(([path, url], index) => ({
-    id: index + 1,
-    alt: `Screenshot ${index + 1}`,
-    src: `/screenshots/shot-${index + 1}.jpg`
-  }));
+    let startBtn: HTMLButtonElement;
+    let splashScreen: HTMLDivElement;
+    let landingPage: HTMLDivElement;
 
-  const socials = [
-    { name: 'Instagram', url: 'http://instagram.com/spaceforsquash' },
-    { name: 'TikTok', url: 'http://tiktok.com/@space.for.squash' },
-  ];
+    /* ---------- Press Start hover droplet ---------- */
+    // Track the cursor in button-local coordinates so the accent circle
+    // (positioned via --liquid-x/--liquid-y CSS vars) follows the pointer
+    // inside the button bounds — plain follow, no stretch animation.
+    function trackStartCursor(event: MouseEvent) {
+        const rect = startBtn.getBoundingClientRect();
+        startBtn.style.setProperty("--liquid-x", `${event.clientX - rect.left}px`);
+        startBtn.style.setProperty("--liquid-y", `${event.clientY - rect.top}px`);
+    }
 
-  // Test YouTube Embed Configuration
-  const videoId = "ZToicYcHIOU";
-  const videoTitle = "Daily Calm | 10 Minute Mindfulness Meditation | Be Present";
-  const embedUrl = `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=0&rel=0`;
+    /* ---------- Press Start click splash ---------- */
+    // On press, an accent ring bursts from the click point (clipped to the
+    // button bounds) before the intro zooms the button away. Keyboard-
+    // triggered clicks report (0, 0), so the ring starts from the center.
+    let ringBurst = false; // drives the .ring-burst class on the button
 
-  let startBtn: HTMLButtonElement;
-  let splashScreen: HTMLDivElement;
-  let landingPage: HTMLDivElement;
+    function handleStartClick(event: MouseEvent) {
+        const rect = startBtn.getBoundingClientRect();
+        const isKeyboard = event.clientX === 0 && event.clientY === 0;
+        startBtn.style.setProperty(
+            "--ring-x",
+            `${isKeyboard ? rect.width / 2 : event.clientX - rect.left}px`
+        );
+        startBtn.style.setProperty(
+            "--ring-y",
+            `${isKeyboard ? rect.height / 2 : event.clientY - rect.top}px`
+        );
+        ringBurst = true;
+        // Let the burst play out before the intro zoom begins.
+        setTimeout(() => (ringBurst = false), 450);
+        setTimeout(startOrchestrationTimeline, 180);
+    }
 
-  onMount(() => {
-      const pulseAnimation = animate(startBtn, {
-          opacity: [1, 0.3],
-          duration: 800,
-          alternate: true,
-          loop: true,
-          ease: "inOutSine",
-      });
+    /* ---------- Welcome modal ---------- */
+    let welcomeOpen = false;
+    let lastFocused: HTMLElement | null = null;
 
-      return () => pulseAnimation.pause();
-  });
+    function openWelcome() {
+        lastFocused = document.activeElement as HTMLElement | null;
+        welcomeOpen = true;
+        document.body.style.overflow = "hidden";
+        landingPage.inert = true;
+    }
 
-  function startOrchestrationTimeline() {
-      const introTimeline = createTimeline({
-          defaults: {
-              ease: "outExpo",
-          },
-      });
+    function closeWelcome() {
+        if (!welcomeOpen) return;
+        welcomeOpen = false;
+        document.body.style.overflow = "";
+        landingPage.inert = false;
+        lastFocused?.focus();
+    }
 
-      introTimeline.add(startBtn, {
-          scale: 4,
-          opacity: 0,
-          duration: 400,
-          onComplete: () => {
-              splashScreen.style.display = "none";
-              landingPage.style.visibility = "visible";
-          },
-      });
+    /* ---------- Screenshot lightbox ---------- */
+    let lightboxIndex: number | null = null;
 
-      introTimeline.add(
-          landingPage,
-          {
-              opacity: [0, 1],
-              duration: 600,
-          },
-          "-=100",
-      );
+    // Full-res screenshot URLs that have already been preloaded, so we never
+    // request the same variant twice.
+    const preloaded = new Set<string>();
 
-      introTimeline.add(
-          ".glitch-text",
-          {
-              translateY: [-50, 0],
-              opacity: [0, 1],
-              letterSpacing: ["20px", "4px"],
-              duration: 800,
-              ease: "outElastic(1, .6)", // v4 syntax
-          },
-          "-=300",
-      );
+    function preloadScreenshot(index: number) {
+        const picture = screenshots[index]?.picture;
+        if (!picture) return;
+        // A preload <link> with a type + imagesrcset only fetches the format
+        // the browser actually supports, using the same srcset the lightbox
+        // renders with — so the preview is already downloaded when it opens.
+        preloadPicture(picture.sources.avif, "image/avif");
+        preloadPicture(picture.sources.webp, "image/webp");
+        preloadPicture(picture.sources.jpg, "image/jpeg");
+    }
 
-      introTimeline.add(
-          ".game-card",
-          {
-              translateY: [60, 0],
-              opacity: [0, 1],
-              delay: stagger(150),
-              duration: 800,
-              ease: "outQuad",
-          },
-          "-=400",
-      );
-  }
+    function preloadPicture(srcset: string, type: string) {
+        if (preloaded.has(type + srcset)) return;
+        preloaded.add(type + srcset);
+        const link = document.createElement("link");
+        link.rel = "preload";
+        link.as = "image";
+        link.type = type;
+        // TS's DOM lib predates these attributes — set them via setAttribute.
+        link.setAttribute("imagesrcset", srcset);
+        link.setAttribute("imagesizes", "min(85vw, 1600px)");
+        document.head.appendChild(link);
+    }
+
+    function preloadAround(index: number) {
+        preloadScreenshot(index);
+        preloadScreenshot((index - 1 + screenshots.length) % screenshots.length);
+        preloadScreenshot((index + 1) % screenshots.length);
+    }
+
+    function openLightbox(index: number) {
+        // Reopening the already-open slide is a no-op (insurance against any
+        // future caller — otherwise the keyed frame wouldn't re-render).
+        if (lightboxIndex === index) return;
+        lastFocused = document.activeElement as HTMLElement | null;
+        lightboxIndex = index;
+        // Lock scroll + make the page behind the modal unfocusable (focus trap).
+        document.body.style.overflow = "hidden";
+        landingPage.inert = true;
+        // Start the current + neighbouring full-res images downloading now.
+        preloadAround(index);
+    }
+
+    function closeLightbox() {
+        if (lightboxIndex === null) return;
+        lightboxIndex = null;
+        document.body.style.overflow = "";
+        landingPage.inert = false;
+        lastFocused?.focus();
+    }
+
+    function nextSlide() {
+        if (lightboxIndex === null) return;
+        lightboxIndex = (lightboxIndex + 1) % screenshots.length;
+        preloadAround(lightboxIndex);
+    }
+
+    function prevSlide() {
+        if (lightboxIndex === null) return;
+        lightboxIndex = (lightboxIndex - 1 + screenshots.length) % screenshots.length;
+        preloadAround(lightboxIndex);
+    }
+
+    function onLightboxKeydown(event: KeyboardEvent) {
+        if (event.key === "Escape") {
+            if (welcomeOpen) {
+                closeWelcome();
+            } else if (lightboxIndex !== null) {
+                closeLightbox();
+            }
+            return;
+        }
+        if (lightboxIndex === null) return;
+        if (event.key === "ArrowRight") {
+            event.preventDefault();
+            nextSlide();
+        } else if (event.key === "ArrowLeft") {
+            event.preventDefault();
+            prevSlide();
+        }
+    }
+
+    onMount(() => {
+        // Retro flicker on the splash button. The floor is 0.6 (not lower)
+        // so the accent text never blends into the dark backdrop enough to
+        // fail the 3:1 large-text contrast ratio mid-pulse — Lighthouse
+        // samples the button at random animation phases and flagged 0.3.
+        const pulseAnimation = animate(startBtn, {
+            opacity: [1, 0.6],
+            duration: 800,
+            alternate: true,
+            loop: true,
+            ease: "inOutSine",
+        });
+
+        window.addEventListener("keydown", onLightboxKeydown);
+
+        return () => {
+            pulseAnimation.pause();
+            window.removeEventListener("keydown", onLightboxKeydown);
+            // Tidy up in case the component unmounts while a modal is open.
+            document.body.style.overflow = "";
+            if (landingPage) landingPage.inert = false;
+        };
+    });
+
+    function startOrchestrationTimeline() {
+        const introTimeline = createTimeline({
+            defaults: {
+                ease: "outExpo",
+            },
+        });
+
+        introTimeline.add(startBtn, {
+            scale: 4,
+            opacity: 0,
+            duration: 400,
+            onComplete: () => {
+                splashScreen.style.display = "none";
+                landingPage.style.visibility = "visible";
+            },
+        });
+
+        introTimeline.add(
+            landingPage,
+            {
+                opacity: [0, 1],
+                duration: 600,
+            },
+            "-=100"
+        );
+
+        introTimeline.add(
+            ".brand-credits",
+            {
+                translateY: [-50, 0],
+                opacity: [0, 1],
+                duration: 800,
+                ease: "outElastic(1, .6)",
+            },
+            "-=300"
+        );
+
+        introTimeline.add(
+            ".status-badge",
+            {
+                scale: [0.7, 1],
+                opacity: [0, 1],
+                duration: 500,
+                ease: "outBack(1.7)",
+            },
+            "-=400"
+        );
+
+        introTimeline.add(
+            ".store-row a",
+            {
+                translateY: [30, 0],
+                opacity: [0, 1],
+                delay: stagger(120),
+                duration: 600,
+                ease: "outQuad",
+            },
+            "-=300"
+        );
+    }
 </script>
 
+<svelte:head>
+    <!-- Preload the LCP image (hero AVIF) so it starts downloading before
+         the CSS/fonts parse. imagesrcset/imagesizes mirror the picture's
+         srcset so the right candidate is fetched for the viewport. -->
+    <link
+        rel="preload"
+        as="image"
+        type="image/avif"
+        imagesrcset={heroPicture.sources.avif}
+        imagesizes="100vw"
+        fetchpriority="high"
+    />
+</svelte:head>
+
 <div id="splash-screen" bind:this={splashScreen}>
+    <div class="splash-fx film-grain" aria-hidden="true"></div>
     <button
         class="insert-coin-btn"
+        class:ring-burst={ringBurst}
         bind:this={startBtn}
-        on:click={startOrchestrationTimeline}
+        on:click={handleStartClick}
+        on:mousemove={trackStartCursor}
     >
-        Press Start
+        <span class="insert-coin-liquid" aria-hidden="true"></span>
+        <span class="insert-coin-ring" aria-hidden="true"></span>
+        <span class="insert-coin-label">Press Start</span>
     </button>
 </div>
 
-<div class="site-container">
-  <!-- 1. HERO SECTION -->
-  <header class="hero">
-    <div class="brand-credits">
-      <span>A Video Game by Space for Squash</span>
-    </div>
-
-    <h1 class="logo">Video.8</h1>
-
-    <div class="status-badge">Out Now!</div>
-
-    <!-- Platform Store Links -->
-    <nav class="platforms" aria-label="Store platforms">
-      {#each platforms as platform}
-        <a href={platform.url} class="platform-btn">{platform.name}</a>
-      {/each}
-    </nav>
-  </header>
-
-  <!-- 3. SYNOPSIS & FLAVOR TEXT -->
-  <section class="synopsis">
-      <div class="taglines">
-        <p>V8</p>
-        <p> Frank is missing. The tape is playing. Someone’s watching..</p>
-      </div>
-    <p class="summary">
-        In a cosy, first-person shop sim set in a sleepy seaside town, you take over Uncle Frank’s old video store.
-        <br/><br/>
-        Restore the dusty tapes, curate the shelves, and haggle with the oddballs who wander in. You can even lose an afternoon fishing the pond, and stroll into town for some ramen as you settle into the slow life.
-<br/><br/>
-        There are no timers and no rush. Just the store, the stock, and the customer in front of you. Well… that, and one mystery tape that’s about to make things more interesting.
-<br/><br/>
-        Watch the trailer, wishlist V8 on Steam, and come hang out below!
-    </p>
-  </section>
-
-  <!-- 2. EMBEDDED TRAILER -->
-  <section class="trailer-section">
-    <div class="video-embed">
-        <iframe
-          src={embedUrl}
-          title={videoTitle}
-          frameborder="0"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-          allowfullscreen>
-        </iframe>
-    </div>
-  </section>
-
-  <!-- 4. SCREENSHOT GALLERY -->
-  <section class="gallery">
-    <h2>Screenshots</h2>
-    <div class="grid">
-      {#each screenshots as img}
-        <div class="card">
-          <img src={img.src} alt={img.alt} loading="lazy" />
-        </div>
-      {/each}
-    </div>
-  </section>
-
-  <!-- 5. FOOTER -->
-  <footer class="footer">
-    <div class="socials">
-      {#each socials as social}
-        <a href={social.url}>{social.name}</a>
-      {/each}
-    </div>
-
-    <div class="content-rating">
-      <p><strong>RATING:</strong> Rate E. For Everyone</p>
-    </div>
-
-    <div class="copyright">
-      <p>© 2026 Space for Squash. All rights reserved.</p>
-    </div>
-  </footer>
+<div class="site-container" bind:this={landingPage}>
+    <Hero />
+    <Synopsis onOpenStore={openWelcome} />
+    <Trailer />
+    <Gallery onPreload={preloadScreenshot} onOpen={openLightbox} />
+    <Footer />
 </div>
 
+<!-- Welcome modal + lightbox render outside .site-container (independently) -->
+<WelcomeModal open={welcomeOpen} onClose={closeWelcome} />
+<Lightbox index={lightboxIndex} onClose={closeLightbox} onPrev={prevSlide} onNext={nextSlide} />
+
 <style>
-  :global(body) {
-    margin: 0;
-    padding: 0;
-    background-color: #0b0b0b;
-    color: #f1f1f1;
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  }
+    /* Splash screen + page chrome only. Section styles live in their own
+       components; shared utilities live in src/app.css. This block mirrors
+       the critical splash CSS inlined in index.html — keep the two in sync
+       when styling the splash (the critical CSS paints first paint, these
+       styles own the rest of the lifetime). */
 
-  .site-container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 1.5rem;
-    text-align: center;
-  }
+    #splash-screen {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: #100c07;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        z-index: 999;
+    }
 
-  /* Hero Section */
-  .hero {
-    padding: 4rem 1rem 2rem;
-  }
+    .splash-fx {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 1;
+    }
 
-  .brand-credits {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    font-size: 0.875rem;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    opacity: 0.8;
-  }
+    /* A sharp rectangle (no rounded morphing), filled with the Win95 chrome
+       color, with bevel edges, accent text and liquid. */
+    .insert-coin-btn {
+        position: relative;
+        z-index: 2;
+        background: var(--win-face);
+        border: none;
+        border-radius: 0;
+        color: var(--win-face-text);
+        font-family: "VT323", ui-monospace, monospace;
+        font-size: 3rem;
+        padding: 14px 38px;
+        cursor: pointer;
+        text-transform: uppercase;
+        box-shadow:
+            inset 2px 2px 0 var(--win-hi),
+            inset -2px -2px 0 var(--win-lo),
+            0 5px 0 rgba(0, 0, 0, 0.45);
+        overflow: hidden; /* keep the liquid inside the button bounds */
+        isolation: isolate; /* keep the blend scoped to the button */
+        transition:
+            filter 0.2s ease,
+            box-shadow 0.15s ease,
+            transform 0.15s ease;
+    }
 
-  .logo {
-    font-size: clamp(3rem, 10vw, 7rem);
-    font-weight: 900;
-    letter-spacing: -0.02em;
-    margin: 1.5rem 0;
-    text-transform: uppercase;
-  }
+    .insert-coin-btn:hover {
+        filter: brightness(1.06);
+    }
 
-  .status-badge {
-    display: inline-block;
-    background-color: #ff3e3e;
-    color: #fff;
-    padding: 0.5rem 1.5rem;
-    font-weight: bold;
-    text-transform: uppercase;
-    border-radius: 999px;
-    margin-bottom: 2rem;
-  }
+    .insert-coin-btn:active {
+        transform: translateY(2px);
+        box-shadow:
+            inset -2px -2px 0 var(--win-hi),
+            inset 2px 2px 0 var(--win-lo),
+            0 2px 0 rgba(0, 0, 0, 0.45);
+    }
 
-  .platforms {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.75rem;
-  }
+    /* A flat solid accent circle that follows the cursor inside the button
+       (plain follow — no stretch animation). Its diameter equals the button
+       width. mix-blend-mode: screen keeps the label legible over it. */
+    .insert-coin-liquid {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: var(--accent);
+        box-shadow: 0 0 20px rgba(195, 148, 53, 0.9);
+        transform: translate(
+            calc(var(--liquid-x, -999px) - 50%),
+            calc(var(--liquid-y, -999px) - 50%)
+        );
+        transition:
+            transform 0.12s ease-out,
+            opacity 0.15s ease;
+        mix-blend-mode: screen;
+        pointer-events: none;
+        opacity: 0;
+        z-index: 2; /* above the label so it can blend with it */
+    }
 
-  .platform-btn {
-    background: #222;
-    color: #fff;
-    padding: 0.6rem 1.2rem;
-    border-radius: 6px;
-    text-decoration: none;
-    font-size: 0.9rem;
-    transition: background 0.2s ease;
-  }
+    .insert-coin-btn:hover .insert-coin-liquid {
+        opacity: 1;
+    }
 
-  .platform-btn:hover {
-    background: #333;
-  }
+    /* Press splash: a ring bursts from the click point (clipped by the
+       button's overflow:hidden) before the intro zooms the button away. */
+    .insert-coin-ring {
+        position: absolute;
+        left: var(--ring-x, 50%);
+        top: var(--ring-y, 50%);
+        width: 40px;
+        height: 40px;
+        margin-left: -20px;
+        margin-top: -20px;
+        border-radius: 50%;
+        border: 3px solid var(--accent);
+        box-shadow: 0 0 12px var(--accent);
+        mix-blend-mode: screen;
+        opacity: 0;
+        pointer-events: none;
+        z-index: 2;
+    }
 
-  /* Trailer */
-  .trailer-section {
-    margin: 3rem 0;
-  }
+    .insert-coin-btn.ring-burst .insert-coin-ring {
+        animation: liquid-ring 0.38s ease-out;
+    }
 
-  .video-embed {
-    position: relative;
-    padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
-    height: 0;
-    overflow: hidden;
-    border-radius: 12px;
-    background: #000;
-  }
+    @keyframes liquid-ring {
+        0% {
+            opacity: 0.9;
+            transform: scale(0.3);
+        }
+        100% {
+            opacity: 0;
+            transform: scale(3);
+        }
+    }
 
-  .video-embed iframe {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-  }
+    .insert-coin-label {
+        position: relative;
+        z-index: 1; /* beneath the blending liquid/ring, so they blend with it */
+    }
 
-  /* Synopsis */
-  .synopsis {
-    max-width: 800px;
-    margin: 4rem auto;
-    line-height: 1.6;
-  }
+    .insert-coin-btn:focus-visible {
+        outline: 1px dotted var(--cream);
+        outline-offset: 3px;
+    }
 
-  .summary {
-    font-size: 1.25rem;
-    margin-bottom: 2rem;
-  }
+    @media (prefers-reduced-motion: reduce) {
+        /* No press splash — the static bevel on hover still signals
+           interactivity. */
+        .insert-coin-liquid,
+        .insert-coin-ring {
+            display: none;
+        }
+        .insert-coin-btn:hover {
+            filter: brightness(1.06);
+        }
+    }
 
-  .taglines p {
-    font-size: 1.5rem;
-    font-weight: bold;
-    margin: 0.5rem 0;
-    color: #ffaa00;
-  }
-
-  /* Gallery */
-  .gallery {
-    margin: 4rem 0;
-  }
-
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 1.5rem;
-    margin-top: 2rem;
-  }
-
-  .card img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: 8px;
-    background-color: #1a1a1a;
-  }
-
-  /* Footer */
-  .footer {
-    border-top: 1px solid #222;
-    padding: 3rem 0;
-    display: flex;
-    flex-direction: column;
-    gap: 2rem;
-    font-size: 0.9rem;
-  }
-
-  .socials {
-    display: flex;
-    justify-content: center;
-    gap: 1.5rem;
-  }
-
-  .socials a, .press-link {
-    color: #888;
-    text-decoration: none;
-    transition: color 0.2s ease;
-  }
-
-  .socials a:hover, .press-link:hover {
-    color: #fff;
-  }
-
-  .content-rating {
-    border: 1px solid #333;
-    display: inline-block;
-    padding: 0.75rem 1.5rem;
-    margin: 0 auto;
-    font-size: 0.8rem;
-    letter-spacing: 0.05em;
-  }
+    .site-container {
+        opacity: 0;
+        visibility: hidden;
+    }
 </style>
