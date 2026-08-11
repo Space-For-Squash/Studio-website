@@ -7,7 +7,7 @@
             name="description"
             content="VIDEO.8 — a cosy, first-person shop sim set in a sleepy seaside town by Space for Squash. Coming soon on Steam. Restore dusty tapes, curate the shelves, and settle into the slow life."
         />
-        <meta name="theme-color" content="#0a0a0c" />
+        <meta name="theme-color" content="#17100a" />
         <meta name="color-scheme" content="dark" />
 
         <!-- Critical first-paint CSS: a hand-maintained mirror of the splash
@@ -16,9 +16,24 @@
              App.svelte when styling the splash. -->
         <style>
             :root {
-                --neon-yellow: #ffd500;
-                --bg: #0a0a0c;
-                --fg: #f1f1f1;
+                /* Video-aligned palette (mirror of src/app.css — the splash
+                   paints before the app CSS loads). */
+                --accent: #c39435;
+                --sage: #70976d;
+                --cream: #e8dfc8;
+                --bg: #17100a;
+                --fg: #e8dfc8;
+                /* Win95 chrome tokens (mirror of src/app.css). */
+                --win-face: #c9a45c;
+                --win-face-text: #241708;
+                --win-hi: #ecd9a8;
+                --win-lo: #8a6b30;
+                --win-shadow: #4a3820;
+                --win-well: #2a1e10;
+                /* Mirror of the typography roles in src/app.css. */
+                --font-display: "Orbitron", sans-serif;
+                --font-body: "Space Grotesk", system-ui, sans-serif;
+                --font-mono: "VT323", ui-monospace, monospace;
             }
             html,
             body {
@@ -28,13 +43,7 @@
             body {
                 background-color: var(--bg);
                 color: var(--fg);
-                font-family:
-                    system-ui,
-                    -apple-system,
-                    BlinkMacSystemFont,
-                    "Segoe UI",
-                    Roboto,
-                    sans-serif;
+                font-family: var(--font-body);
             }
             #app {
                 width: 100%;
@@ -46,7 +55,7 @@
                 left: 0;
                 width: 100vw;
                 height: 100vh;
-                background: #05050a;
+                background: #100c07;
                 display: flex;
                 flex-direction: column;
                 justify-content: center;
@@ -71,22 +80,35 @@
             .insert-coin-btn {
                 position: relative;
                 z-index: 2;
-                background: #05050a;
-                border: 3px solid var(--neon-yellow);
+                background: var(--win-face);
+                border: none;
                 border-radius: 0;
-                color: var(--neon-yellow);
+                color: var(--win-face-text);
                 font-family: "VT323", ui-monospace, monospace;
                 font-size: 3rem;
                 padding: 14px 38px;
                 cursor: pointer;
                 text-transform: uppercase;
-                box-shadow: 0 0 15px var(--neon-yellow);
+                box-shadow:
+                    inset 2px 2px 0 var(--win-hi),
+                    inset -2px -2px 0 var(--win-lo),
+                    0 5px 0 rgba(0, 0, 0, 0.45);
                 overflow: hidden;
                 isolation: isolate;
-                transition: box-shadow 0.2s ease;
+                transition:
+                    filter 0.2s ease,
+                    box-shadow 0.15s ease,
+                    transform 0.15s ease;
             }
             .insert-coin-btn:hover {
-                box-shadow: 0 0 28px -2px var(--neon-yellow);
+                filter: brightness(1.06);
+            }
+            .insert-coin-btn:active {
+                transform: translateY(2px);
+                box-shadow:
+                    inset -2px -2px 0 var(--win-hi),
+                    inset 2px 2px 0 var(--win-lo),
+                    0 2px 0 rgba(0, 0, 0, 0.45);
             }
             .insert-coin-liquid {
                 position: absolute;
@@ -95,8 +117,8 @@
                 width: 100%;
                 aspect-ratio: 1;
                 border-radius: 50%;
-                background: var(--neon-yellow);
-                box-shadow: 0 0 20px rgba(255, 213, 0, 0.9);
+                background: var(--accent);
+                box-shadow: 0 0 20px rgba(195, 148, 53, 0.9);
                 transform: translate(
                     calc(var(--liquid-x, -999px) - 50%),
                     calc(var(--liquid-y, -999px) - 50%)
@@ -104,7 +126,7 @@
                 transition:
                     transform 0.12s ease-out,
                     opacity 0.15s ease;
-                mix-blend-mode: difference;
+                mix-blend-mode: screen;
                 pointer-events: none;
                 opacity: 0;
                 z-index: 2;
@@ -121,9 +143,9 @@
                 margin-left: -20px;
                 margin-top: -20px;
                 border-radius: 50%;
-                border: 3px solid var(--neon-yellow);
-                box-shadow: 0 0 12px var(--neon-yellow);
-                mix-blend-mode: difference;
+                border: 3px solid var(--accent);
+                box-shadow: 0 0 12px var(--accent);
+                mix-blend-mode: screen;
                 opacity: 0;
                 pointer-events: none;
                 z-index: 2;
@@ -146,7 +168,7 @@
                 z-index: 1;
             }
             .insert-coin-btn:focus-visible {
-                outline: 3px solid var(--neon-yellow);
+                outline: 1px dotted var(--cream);
                 outline-offset: 3px;
             }
             @media (prefers-reduced-motion: reduce) {
@@ -155,7 +177,7 @@
                     display: none;
                 }
                 .insert-coin-btn:hover {
-                    box-shadow: 0 0 28px -2px var(--neon-yellow);
+                    filter: brightness(1.06);
                 }
             }
         </style>
@@ -181,7 +203,9 @@
 
         <title>Space for Squash</title>
 
-        <!-- Fonts: preconnect + only the weights actually used (Orbitron 400/700/900, VT323 400) -->
+        <!-- Fonts: preconnect + only the weights actually used.
+             Orbitron (display headings) + Space Grotesk (readable body) +
+             VT323 (labels/terminal accents only). -->
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
@@ -201,17 +225,17 @@
         <link
             rel="preload"
             as="style"
-            href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=VT323&display=swap"
+            href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Space+Grotesk:wght@400;700&family=VT323&display=swap"
         />
         <link
-            href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=VT323&display=swap"
+            href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Space+Grotesk:wght@400;700&family=VT323&display=swap"
             rel="stylesheet"
             media="print"
             onload="this.media='all'"
         />
         <noscript>
             <link
-                href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=VT323&display=swap"
+                href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Space+Grotesk:wght@400;700&family=VT323&display=swap"
                 rel="stylesheet"
             />
         </noscript>

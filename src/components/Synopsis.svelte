@@ -1,13 +1,20 @@
 <script lang="ts">
+    import { platforms } from "../content";
+
     // Fired when the marquee "Enter" button is pressed — the parent opens the
     // store welcome modal.
     export let onOpenStore: () => void;
 </script>
 
 <section class="synopsis">
+    <header class="section-head">
+        <p class="section-eyebrow">Tape 01</p>
+        <h2 class="section-title">The Story</h2>
+    </header>
+
     <div class="taglines">
         <div class="tagline-row">
-            <p class="tagline-main wordmark-fill">V8</p>
+            <p class="tagline-main">V8</p>
             <button
                 class="store-enter-btn"
                 aria-label="Open the Video.8 store"
@@ -38,18 +45,33 @@
         There are no timers and no rush. Just the store, the stock, and the
         customer in front of you. Well… that, and one mystery tape that's
         about to make things more interesting.
-        <br /><br />
-        Watch the trailer, wishlist V8 on Steam, and come hang out below!
     </p>
+    <div class="synopsis-ctas">
+        <a class="cta-btn" href="#trailer">▶ Watch the Trailer</a>
+        <a
+            class="cta-btn"
+            href={platforms[0].url}
+            target="_blank"
+            rel="noopener noreferrer"
+        >
+            Wishlist on Steam
+        </a>
+    </div>
 </section>
 
 <style>
     .synopsis {
-        max-width: 800px;
-        margin: 5rem auto;
-        padding: 0 1.5rem;
-        line-height: 1.6;
+        max-width: var(--section-max);
+        margin: 0 auto;
+        padding: clamp(4rem, 8vw, 7rem) 1.5rem;
         text-align: center;
+    }
+
+    .section-head {
+        margin-bottom: 2rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
     }
 
     .tagline-row {
@@ -61,37 +83,44 @@
     }
 
     .tagline-main {
-        font-family: "Orbitron", sans-serif;
+        font-family: var(--font-display);
         font-weight: 900;
         font-size: clamp(2.5rem, 6vw, 4rem);
         line-height: 1;
         margin: 0;
+        color: var(--accent-bright);
+        /* Hard bitmap-style offset shadow instead of a glow. */
+        text-shadow: 3px 3px 0 var(--win-shadow);
     }
 
+    /* Raised Win95 marquee button — same bevel language as .cta-btn. */
     .store-enter-btn {
         position: relative;
         width: 7.5rem;
         max-width: 100%;
         overflow: hidden;
-        font-family: "VT323", monospace;
+        font-family: var(--font-mono);
         font-size: 1.1rem;
         letter-spacing: 0.15em;
         text-transform: uppercase;
-        color: var(--neon-yellow);
-        background: transparent;
-        border: 2px solid rgba(255, 213, 0, 0.6);
-        border-radius: 8px;
-        padding: 0.25rem 0.9rem;
+        color: var(--win-face-text);
+        background: var(--win-face);
+        border: none;
+        border-radius: 0;
+        padding: 0.35rem 0.9rem;
         cursor: pointer;
-        box-shadow: 0 0 10px -4px rgba(255, 213, 0, 0.4);
+        box-shadow:
+            inset 2px 2px 0 var(--win-hi),
+            inset -2px -2px 0 var(--win-lo),
+            0 3px 0 rgba(0, 0, 0, 0.45);
         transition:
-            background 0.2s ease,
-            box-shadow 0.2s ease,
-            transform 0.2s ease;
+            filter 0.15s ease,
+            box-shadow 0.15s ease,
+            transform 0.15s ease;
     }
 
-    /* Neon-marquee label: a scrolling "OPEN ▶" that draws the eye to the
-       store entry point. Two identical halves make the -50% loop seamless. */
+    /* Marquee label: a scrolling "OPEN ▶" that draws the eye to the store
+       entry point. Two identical halves make the -50% loop seamless. */
     .store-enter-track {
         display: inline-flex;
         align-items: center;
@@ -114,28 +143,43 @@
     }
 
     .store-enter-btn:hover {
-        background: rgba(255, 213, 0, 0.15);
-        box-shadow: 0 0 18px -4px rgba(255, 213, 0, 0.7);
-        transform: translateY(-1px);
+        filter: brightness(1.06);
+    }
+
+    .store-enter-btn:active {
+        transform: translateY(2px);
+        box-shadow:
+            inset -2px -2px 0 var(--win-hi),
+            inset 2px 2px 0 var(--win-lo),
+            0 1px 0 rgba(0, 0, 0, 0.45);
     }
 
     .store-enter-btn:focus-visible {
-        outline: 2px solid var(--neon-yellow);
-        outline-offset: 2px;
+        outline: 1px dotted var(--cream);
+        outline-offset: 3px;
     }
 
     .tagline-sub {
-        font-family: "VT323", monospace;
+        font-family: var(--font-mono);
         font-size: 1.6rem;
-        color: rgba(241, 241, 241, 0.85);
+        color: rgba(232, 223, 200, 0.85);
         margin: 0 0 2.5rem;
     }
 
     .summary {
-        font-family: "VT323", monospace;
-        font-size: 1.35rem;
-        color: rgba(241, 241, 241, 0.75);
-        margin: 0;
+        font-family: var(--font-body);
+        font-size: 1.15rem;
+        color: rgba(232, 223, 200, 0.85);
+        max-width: 62ch;
+        margin: 0 auto;
+    }
+
+    .synopsis-ctas {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 1rem;
+        margin-top: 2.5rem;
     }
 
     @media (prefers-reduced-motion: reduce) {

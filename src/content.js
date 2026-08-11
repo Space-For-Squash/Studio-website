@@ -9,6 +9,17 @@
 
 import heroPictureSource from "./assets/banner/banner-test-1.jpg?w=640;960;1280;1600;1920;2560&format=avif;webp;jpg&as=picture";
 
+// The hero background video is a plain Vite asset import (the imagetools
+// `?as=picture` query above is for images only) — Vite serves .mp4/.webm as
+// hashed URLs directly. WebM first in <video>, MP4 as the universal fallback.
+import heroVideoMp4 from "./assets/banner/game-main-menu-loop.mp4";
+import heroVideoWebm from "./assets/banner/game-main-menu-loop.webm";
+
+// The welcome modal's long-form blurb — raw text sourced from the .md file
+// (the single source of truth; edit the file, not this code), parsed into
+// simple blocks further down.
+import websiteBlurb from "./assets/WEBSITEBLURB.md?raw";
+
 /** @typedef {{
  *   sources: Record<string, string>,
  *   img: { src: string, w: number, h: number }
@@ -17,10 +28,33 @@ import heroPictureSource from "./assets/banner/banner-test-1.jpg?w=640;960;1280;
 
 /**
  * Hero banner picture (resized to many widths/formats at build time by
- * vite-imagetools + sharp).
+ * vite-imagetools + sharp). Also used as the <video> poster + reduced-motion
+ * fallback, so the static hero stays intact.
  * @type {PictureSet}
  */
 export const heroPicture = heroPictureSource;
+
+/**
+ * Hero banner background video — a 2s seamless loop (audio stripped,
+ * web-optimized) that plays behind the hero content. `webm` (VP9, smaller)
+ * first, `mp4` (H.264) as fallback.
+ * @type {{ mp4: string, webm: string }}
+ */
+export const heroVideo = {
+    mp4: heroVideoMp4,
+    webm: heroVideoWebm,
+};
+
+/**
+ * Which hero banner to show. Flip this single value to swap the banner
+ * without touching any component code:
+ *   - "video" (default): the 2s looping background clip, with the static
+ *     picture as poster + fallback (reduced-motion users still get the
+ *     image).
+ *   - "image": the static picture only — no video is loaded at all.
+ * @type {"video" | "image"}
+ */
+export const heroBannerMode = "video";
 
 // Store platforms — add more entries here as the game launches on them.
 // `icon` is SVG inner markup rendered inside a 24×24 outline icon.
@@ -48,18 +82,51 @@ export const socials = [
     },
 ];
 
-// Storefront messages rotated on each open of the welcome modal — like a
-// video-store marquee board cycling its chalkboard specials.
-export const storeMessages = [
-    "Welcome to the Video.8 Store",
-    "New tapes in stock!",
-    "Be kind, rewind.",
-    "The mystery tape is back in",
-    "Members save 10% on rentals",
-    "Return rentals by Friday, please",
-    "Frank would've wanted you to browse",
-    "Fresh popcorn at the counter",
-];
+/** @typedef {{
+ *   kind: "h1" | "h2" | "p",
+ *   text: string
+ * }} BlurbBlock */
+
+// Minimal markdown → blocks parser (headings + paragraphs only — that's all
+// the blurb uses). Dependency-free on purpose; edit WEBSITEBLURB.md to change
+// the copy, not this.
+function parseBlurb(raw) {
+    /** @type {BlurbBlock[]} */
+    const blocks = [];
+    /** @type {string[]} */
+    let paragraph = [];
+    const flushParagraph = () => {
+        if (paragraph.length) {
+            blocks.push({ kind: "p", text: paragraph.join(" ") });
+            paragraph = [];
+        }
+    };
+    for (const rawLine of raw.split(/\r?\n/)) {
+        const line = rawLine.trim();
+        if (!line) {
+            flushParagraph();
+            continue;
+        }
+        if (line.startsWith("## ")) {
+            flushParagraph();
+            blocks.push({ kind: "h2", text: line.slice(3).trim() });
+            continue;
+        }
+        if (line.startsWith("# ")) {
+            flushParagraph();
+            blocks.push({ kind: "h1", text: line.slice(2).trim() });
+            continue;
+        }
+        paragraph.push(line);
+    }
+    flushParagraph();
+    return blocks;
+}
+
+// Blocks for the welcome modal (see components/WelcomeModal.svelte). The
+// first h1 is the title; any further h1s are rendered as taglines.
+/** @type {BlurbBlock[]} */
+export const welcomeBlurb = parseBlurb(websiteBlurb);
 
 // Trailer — swap these for the official V8 trailer when it exists. The
 // current video is a placeholder.

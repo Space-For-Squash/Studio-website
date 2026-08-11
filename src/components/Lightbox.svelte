@@ -194,147 +194,161 @@
             if (e.target === e.currentTarget) onClose();
         }}
     >
-        <button
-            class="lightbox-btn lightbox-close"
-            use:autofocus
-            aria-label="Close preview"
-            on:click={onClose}
-        >
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
-        </button>
-
-        <button
-            class="lightbox-btn lightbox-nav lightbox-prev"
-            aria-label="Previous screenshot"
-            on:click={onPrev}
-        >
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
-        </button>
-
-        <!-- Touch swipe cycles slides (the backdrop close is guarded by the
-             e.target === e.currentTarget check, so no click handler is needed
-             here). The swipe is intentionally on a non-interactive element. -->
-        <figure
-            class="lightbox-stage"
-            on:touchstart|preventDefault={(e) => {
-                touchStartX = e.changedTouches[0].clientX;
-            }}
-            on:touchend={(e) => {
-                // When zoomed, drags pan the image instead of cycling slides.
-                if (scale > 1) return;
-                const dx = e.changedTouches[0].clientX - touchStartX;
-                if (Math.abs(dx) > 48) {
-                    if (dx > 0) onPrev();
-                    else onNext();
-                }
-            }}
-        >
-            {#key index}
-                <div
-                    class="lightbox-frame"
-                    style={`aspect-ratio: ${current.width} / ${current.height}; max-width: min(88vw, calc(78vh * ${current.width} / ${current.height}))`}
-                >
-                    <div
-                        class="lightbox-zoom"
-                        bind:this={frameEl}
-                        class:is-zoomed={scale > 1}
-                        class:is-panning={isPanning}
-                        role="button"
-                        tabindex="0"
-                        aria-label="Zoom screenshot (click to zoom, drag to pan)"
-                        style={`transform: translate(${panX}px, ${panY}px) scale(${scale}); transition: ${isPanning || isWheelZooming ? "none" : "transform 0.25s ease"};`}
-                        on:pointerdown={onFramePointerDown}
-                        on:pointermove={onFramePointerMove}
-                        on:pointerup={onFramePointerUp}
-                        on:pointercancel={onFramePointerUp}
-                        on:wheel|preventDefault={onFrameWheel}
-                        on:keydown={(e) => {
-                            if (e.key === "Enter" || e.key === " ") {
-                                e.preventDefault();
-                                toggleZoom();
-                            }
-                        }}
+        <div class="v8-window lightbox-window">
+            <div class="v8-title-bar">
+                <span class="lightbox-title">VIDEO.8 — Screenshot</span>
+                <div class="lightbox-title-right">
+                    <span class="lightbox-count" aria-live="polite"
+                        >{index + 1} / {screenshots.length}</span
                     >
-                    <!-- Instant layer: the card-resolution image, already in
-                         the browser cache from the lazy-loaded gallery, so the
-                         preview paints immediately on open/cycle. -->
-                    <picture class="lightbox-ghost" aria-hidden="true">
-                        <source
-                            type="image/avif"
-                            srcset={current.picture.sources.avif}
-                            sizes={gallerySizes}
-                        />
-                        <source
-                            type="image/webp"
-                            srcset={current.picture.sources.webp}
-                            sizes={gallerySizes}
-                        />
-                        <source
-                            type="image/jpeg"
-                            srcset={current.picture.sources.jpg}
-                            sizes={gallerySizes}
-                        />
-                        <img
-                            src={current.picture.img.src}
-                            alt=""
-                            class="lightbox-img"
-                            decoding="async"
-                            draggable="false"
-                        />
-                    </picture>
-                    <!-- Sharp layer: the full-res variant, faded in over the
-                         ghost as soon as it has loaded. -->
-                    <picture class="lightbox-main">
-                        <source
-                            type="image/avif"
-                            srcset={current.picture.sources.avif}
-                            sizes="min(85vw, 1600px)"
-                        />
-                        <source
-                            type="image/webp"
-                            srcset={current.picture.sources.webp}
-                            sizes="min(85vw, 1600px)"
-                        />
-                        <source
-                            type="image/jpeg"
-                            srcset={current.picture.sources.jpg}
-                            sizes="min(85vw, 1600px)"
-                        />
-                        <img
-                            src={current.picture.img.src}
-                            alt={current.alt}
-                            class="lightbox-img"
-                            class:is-loaded={mainLoaded}
-                            on:load={onMainImageLoad}
-                            decoding="async"
-                            fetchpriority="high"
-                            draggable="false"
-                        />
-                    </picture>
-                    </div>
+                    <button
+                        class="v8-title-close"
+                        use:autofocus
+                        aria-label="Close preview"
+                        on:click={onClose}
+                    >
+                        ✕
+                    </button>
                 </div>
-            {/key}
-            {#if showPanHint}
-                <span class="lightbox-pan-hint" aria-hidden="true"
-                    >Drag to pan</span
-                >
-            {/if}
-            <figcaption class="lightbox-count" aria-live="polite">
-                {index + 1} / {screenshots.length}
-            </figcaption>
-        </figure>
+            </div>
 
-        <button
-            class="lightbox-btn lightbox-nav lightbox-next"
-            aria-label="Next screenshot"
-            on:click={onNext}
-        >
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
-        </button>
+            <div class="lightbox-body">
+                <button
+                    class="lightbox-btn lightbox-prev"
+                    aria-label="Previous screenshot"
+                    on:click={onPrev}
+                >
+                    ◀
+                </button>
+
+                <!-- Touch swipe cycles slides (the backdrop close is guarded
+                     by the e.target === e.currentTarget check, so no click
+                     handler is needed here). The swipe is intentionally on a
+                     non-interactive element. -->
+                <figure
+                    class="lightbox-stage"
+                    on:touchstart|preventDefault={(e) => {
+                        touchStartX = e.changedTouches[0].clientX;
+                    }}
+                    on:touchend={(e) => {
+                        // When zoomed, drags pan the image instead of cycling
+                        // slides.
+                        if (scale > 1) return;
+                        const dx = e.changedTouches[0].clientX - touchStartX;
+                        if (Math.abs(dx) > 48) {
+                            if (dx > 0) onPrev();
+                            else onNext();
+                        }
+                    }}
+                >
+                    {#key index}
+                        <div
+                            class="lightbox-frame"
+                            style={`aspect-ratio: ${current.width} / ${current.height}; max-width: min(88vw, calc(72vh * ${current.width} / ${current.height}))`}
+                        >
+                            <div
+                                class="lightbox-zoom"
+                                bind:this={frameEl}
+                                class:is-zoomed={scale > 1}
+                                class:is-panning={isPanning}
+                                role="button"
+                                tabindex="0"
+                                aria-label="Zoom screenshot (click to zoom, drag to pan)"
+                                style={`transform: translate(${panX}px, ${panY}px) scale(${scale}); transition: ${isPanning || isWheelZooming ? "none" : "transform 0.25s ease"};`}
+                                on:pointerdown={onFramePointerDown}
+                                on:pointermove={onFramePointerMove}
+                                on:pointerup={onFramePointerUp}
+                                on:pointercancel={onFramePointerUp}
+                                on:wheel|preventDefault={onFrameWheel}
+                                on:keydown={(e) => {
+                                    if (e.key === "Enter" || e.key === " ") {
+                                        e.preventDefault();
+                                        toggleZoom();
+                                    }
+                                }}
+                            >
+                            <!-- Instant layer: the card-resolution image,
+                                 already in the browser cache from the
+                                 lazy-loaded gallery, so the preview paints
+                                 immediately on open/cycle. -->
+                            <picture class="lightbox-ghost" aria-hidden="true">
+                                <source
+                                    type="image/avif"
+                                    srcset={current.picture.sources.avif}
+                                    sizes={gallerySizes}
+                                />
+                                <source
+                                    type="image/webp"
+                                    srcset={current.picture.sources.webp}
+                                    sizes={gallerySizes}
+                                />
+                                <source
+                                    type="image/jpeg"
+                                    srcset={current.picture.sources.jpg}
+                                    sizes={gallerySizes}
+                                />
+                                <img
+                                    src={current.picture.img.src}
+                                    alt=""
+                                    class="lightbox-img"
+                                    decoding="async"
+                                    draggable="false"
+                                />
+                            </picture>
+                            <!-- Sharp layer: the full-res variant, faded in
+                                 over the ghost as soon as it has loaded. -->
+                            <picture class="lightbox-main">
+                                <source
+                                    type="image/avif"
+                                    srcset={current.picture.sources.avif}
+                                    sizes="min(85vw, 1600px)"
+                                />
+                                <source
+                                    type="image/webp"
+                                    srcset={current.picture.sources.webp}
+                                    sizes="min(85vw, 1600px)"
+                                />
+                                <source
+                                    type="image/jpeg"
+                                    srcset={current.picture.sources.jpg}
+                                    sizes="min(85vw, 1600px)"
+                                />
+                                <img
+                                    src={current.picture.img.src}
+                                    alt={current.alt}
+                                    class="lightbox-img"
+                                    class:is-loaded={mainLoaded}
+                                    on:load={onMainImageLoad}
+                                    decoding="async"
+                                    fetchpriority="high"
+                                    draggable="false"
+                                />
+                            </picture>
+                            </div>
+                        </div>
+                    {/key}
+                    {#if showPanHint}
+                        <span class="lightbox-pan-hint" aria-hidden="true"
+                            >Drag to pan</span
+                        >
+                    {/if}
+                </figure>
+
+                <button
+                    class="lightbox-btn lightbox-next"
+                    aria-label="Next screenshot"
+                    on:click={onNext}
+                >
+                    ▶
+                </button>
+            </div>
+        </div>
     </div>
 {/if}
 
 <style>
+    /* The lightbox is a "window" floating on a Win95 desktop: a faint
+       checkerboard wallpaper behind it, sharp chrome, square buttons. */
     .lightbox {
         position: fixed;
         inset: 0;
@@ -342,8 +356,13 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        background: rgba(5, 5, 10, 0.92);
-        backdrop-filter: blur(8px);
+        padding: 1.5rem;
+        background-color: rgba(20, 14, 7, 0.96);
+        background-image: repeating-conic-gradient(
+            rgba(195, 148, 53, 0.06) 0% 25%,
+            transparent 0% 50%
+        );
+        background-size: 32px 32px;
         animation: lightbox-fade 0.2s ease;
     }
 
@@ -356,93 +375,44 @@
         }
     }
 
-    .lightbox-btn {
-        position: absolute;
-        z-index: 1001;
-        display: inline-flex;
+    .lightbox-window {
+        width: min(92vw, 1200px);
+        max-width: 100%;
+        animation: lightbox-pop 0.18s steps(3);
+    }
+
+    .lightbox-title {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    .lightbox-title-right {
+        display: flex;
         align-items: center;
-        justify-content: center;
-        width: 48px;
-        height: 48px;
-        border-radius: 50%;
-        border: 1px solid rgba(255, 213, 0, 0.5);
-        background: rgba(10, 10, 12, 0.7);
-        color: var(--neon-yellow);
-        cursor: pointer;
-        transition:
-            transform 0.2s ease,
-            background 0.2s ease,
-            box-shadow 0.2s ease;
+        gap: 0.75rem;
+        flex: 0 0 auto;
     }
 
-    .lightbox-btn svg {
-        width: 22px;
-        height: 22px;
-        fill: none;
-        stroke: currentColor;
-        stroke-width: 2;
-        stroke-linecap: round;
-        stroke-linejoin: round;
+    .lightbox-count {
+        font-family: var(--font-mono);
+        font-size: 0.95rem;
+        letter-spacing: 0.1em;
+        color: var(--win-title-text);
     }
 
-    .lightbox-btn:hover {
-        transform: scale(1.08);
-        background: rgba(255, 213, 0, 0.15);
-        box-shadow: 0 0 18px -2px rgba(255, 213, 0, 0.6);
-    }
-
-    .lightbox-btn:focus-visible {
-        outline: 2px solid var(--neon-yellow);
-        outline-offset: 2px;
-    }
-
-    .lightbox-close {
-        top: 1.25rem;
-        right: 1.25rem;
-    }
-
-    .lightbox-prev {
-        left: 1.25rem;
-        top: 50%;
-        transform: translateY(-50%);
-    }
-
-    .lightbox-next {
-        right: 1.25rem;
-        top: 50%;
-        transform: translateY(-50%);
-    }
-
-    .lightbox-prev:hover,
-    .lightbox-next:hover {
-        transform: translateY(-50%) scale(1.2);
-    }
-
-    /* Icon-only nav arrows: no border or pill background — just the glyph. */
-    .lightbox-nav {
-        border: none;
-        background: transparent;
-        transition:
-            transform 0.2s ease,
-            filter 0.2s ease;
-    }
-
-    .lightbox-nav svg {
-        width: 30px;
-        height: 30px;
-    }
-
-    .lightbox-nav:hover,
-    .lightbox-nav:focus-visible {
-        background: transparent;
-        box-shadow: none;
-        filter: drop-shadow(0 0 10px rgba(255, 213, 0, 0.75));
+    .lightbox-body {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.75rem;
     }
 
     .lightbox-stage {
         margin: 0;
-        width: min(88vw, 1600px);
-        max-height: 86vh;
+        flex: 1;
+        min-width: 0;
+        max-height: 84vh;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -450,10 +420,8 @@
     }
 
     /* The frame always renders at the largest box the viewport allows
-       (≤88vw wide, ≤78vh tall) at the image's own aspect ratio, set inline
-       via `aspect-ratio` + a height-derived max-width cap. That makes the
-       preview fill the screen regardless of the cached placeholder's source
-       resolution. */
+       (≤88vw wide, ≤72vh tall) at the image's own aspect ratio, set inline
+       via `aspect-ratio` + a height-derived max-width cap. */
     .lightbox-frame {
         position: relative;
         width: 100%;
@@ -472,7 +440,6 @@
         width: 100%;
         height: 100%;
         object-fit: contain;
-        border-radius: 12px;
         /* Never let the browser's native image drag hijack panning. */
         -webkit-user-drag: none;
     }
@@ -498,9 +465,8 @@
     }
 
     .lightbox-zoom:focus-visible {
-        outline: 2px solid var(--neon-yellow);
+        outline: 1px dotted var(--cream);
         outline-offset: 2px;
-        border-radius: 12px;
     }
 
     /* Sharp layer fades in over the ghost once loaded. */
@@ -524,21 +490,59 @@
         }
     }
 
-    .lightbox-count {
-        font-family: "VT323", monospace;
-        font-size: 1.3rem;
-        letter-spacing: 0.15em;
-        color: var(--neon-yellow);
+    /* Square beveled ◀ ▶ buttons, same raised language as .cta-btn. */
+    .lightbox-btn {
+        flex: 0 0 auto;
+        width: 44px;
+        height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        border: none;
+        border-radius: 0;
+        background: var(--win-face);
+        color: var(--win-face-text);
+        font-family: var(--font-mono);
+        font-size: 1.15rem;
+        line-height: 1;
+        cursor: pointer;
+        box-shadow:
+            inset 2px 2px 0 var(--win-hi),
+            inset -2px -2px 0 var(--win-lo),
+            0 3px 0 rgba(0, 0, 0, 0.45);
+        transition:
+            filter 0.15s ease,
+            box-shadow 0.15s ease,
+            transform 0.15s ease;
+    }
+
+    .lightbox-btn:hover {
+        filter: brightness(1.08);
+    }
+
+    .lightbox-btn:active {
+        transform: translateY(2px);
+        box-shadow:
+            inset -2px -2px 0 var(--win-hi),
+            inset 2px 2px 0 var(--win-lo),
+            0 1px 0 rgba(0, 0, 0, 0.45);
+    }
+
+    .lightbox-btn:focus-visible {
+        outline: 1px dotted var(--cream);
+        outline-offset: 2px;
     }
 
     .lightbox-pan-hint {
-        font-family: "VT323", monospace;
+        font-family: var(--font-mono);
         font-size: 1.1rem;
         letter-spacing: 0.1em;
-        color: rgba(255, 213, 0, 0.85);
+        color: rgba(195, 148, 53, 0.9);
+        background: rgba(20, 14, 7, 0.85);
         padding: 0.15rem 0.85rem;
-        border: 1px solid rgba(255, 213, 0, 0.35);
-        border-radius: 999px;
+        border: 1px solid rgba(195, 148, 53, 0.4);
+        border-radius: 0;
         animation: pan-hint-fade 2.6s ease forwards;
     }
 
@@ -553,20 +557,28 @@
     }
 
     @media (max-width: 600px) {
-        .lightbox-prev {
-            left: 0.75rem;
+        .lightbox {
+            padding: 0.75rem;
         }
-        .lightbox-next {
-            right: 0.75rem;
+        .lightbox-body {
+            gap: 0.4rem;
+            padding: 0.5rem;
         }
-        .lightbox-close {
-            top: 0.75rem;
-            right: 0.75rem;
+        .lightbox-btn {
+            width: 38px;
+            height: 38px;
+        }
+        .lightbox-title {
+            font-size: 0.9rem;
+        }
+        .lightbox-count {
+            font-size: 0.85rem;
         }
     }
 
     @media (prefers-reduced-motion: reduce) {
         .lightbox,
+        .lightbox-window,
         .lightbox-frame,
         .lightbox-pan-hint {
             animation: none;

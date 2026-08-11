@@ -9,6 +9,11 @@
 </script>
 
 <section class="gallery">
+    <header class="section-head">
+        <p class="section-eyebrow">Tape 03</p>
+        <h2 class="section-title">Screenshots</h2>
+    </header>
+
     <div class="grid">
         {#each screenshots as img, i (img.id)}
             <div
@@ -60,9 +65,16 @@
 
 <style>
     .gallery {
-        max-width: 1200px;
-        margin: 0 auto 5rem;
-        padding: 0 1.5rem;
+        max-width: var(--section-max);
+        margin: 0 auto;
+        padding: 0 1.5rem clamp(4rem, 8vw, 7rem);
+    }
+
+    .section-head {
+        margin-bottom: 2rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
     }
 
     .grid {
@@ -71,26 +83,27 @@
         gap: 1.5rem;
     }
 
+    /* Sunken image wells, like icons sitting in a Win95 Explorer window.
+       Hover/focus shows the classic dotted selection outline. */
     .card {
-        border: 1px solid transparent;
-        border-radius: 12px;
+        border: 1px solid var(--win-shadow);
+        background: var(--win-well);
         overflow: hidden;
         cursor: zoom-in;
-        transition:
-            transform 0.25s ease,
-            border-color 0.25s ease,
-            box-shadow 0.25s ease;
+        box-shadow:
+            inset 1px 1px 0 rgba(236, 217, 168, 0.16),
+            inset -1px -1px 0 var(--win-shadow);
+        transition: filter 0.2s ease;
     }
 
-    .card:focus-visible {
-        outline: 2px solid var(--neon-yellow);
-        outline-offset: 2px;
+    .card:focus-visible,
+    .card:hover {
+        outline: 1px dotted rgba(232, 223, 200, 0.8);
+        outline-offset: 3px;
     }
 
     .card:hover {
-        transform: translateY(-4px);
-        border-color: rgba(255, 213, 0, 0.6);
-        box-shadow: 0 14px 40px -14px rgba(255, 213, 0, 0.35);
+        filter: brightness(1.1);
     }
 
     .card img {

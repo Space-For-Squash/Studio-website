@@ -12,6 +12,8 @@ dist
 dist-ssr
 *.local
 
+src/assets/website_screenshots
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

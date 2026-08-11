@@ -52,10 +52,10 @@
 
 <style>
     .footer {
-        max-width: 1200px;
+        max-width: var(--section-max);
         margin: 0 auto;
         padding: 3rem 1.5rem;
-        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        border-top: 1px solid var(--win-shadow);
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -71,11 +71,11 @@
     }
 
     .social-link {
-        color: rgba(241, 241, 241, 0.75);
+        color: var(--win-face-text);
     }
 
     .social-link:hover {
-        color: #fff;
+        color: var(--win-face-text);
     }
 
     .social-icon {
@@ -84,18 +84,39 @@
         fill: currentColor;
     }
 
+    /* Sunken status readout chip. */
     .content-rating {
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        border-radius: 12px;
-        padding: 0.75rem 1.5rem;
-        font-family: "VT323", monospace;
+        background: var(--win-well);
+        padding: 0.4rem 1.2rem;
+        font-family: var(--font-mono);
         font-size: 1.05rem;
         letter-spacing: 0.05em;
-        color: rgba(241, 241, 241, 0.6);
+        color: rgba(232, 223, 200, 0.65);
+        box-shadow:
+            inset 1px 1px 0 var(--win-shadow),
+            inset -1px -1px 0 rgba(236, 217, 168, 0.18);
     }
 
     .content-rating p {
         margin: 0;
+    }
+
+    .studio-logos {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 1.5rem;
+    }
+
+    /* Each studio logo sits in a sunken "slot". */
+    .logo-link {
+        display: inline-block;
+        background: var(--win-well);
+        padding: 0.75rem 1rem;
+        box-shadow:
+            inset 1px 1px 0 var(--win-shadow),
+            inset -1px -1px 0 rgba(236, 217, 168, 0.18);
     }
 
     .studio-logo-img {
@@ -107,6 +128,7 @@
            dark background regardless of their original colors. */
         filter: brightness(0) invert(1);
         opacity: 0.9;
+        display: block;
         transition: opacity 0.2s ease;
     }
 
@@ -115,7 +137,7 @@
     }
 
     .copyright {
-        color: rgba(241, 241, 241, 0.4);
+        color: rgba(232, 223, 200, 0.4);
     }
 
     .copyright p {

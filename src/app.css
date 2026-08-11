@@ -4,18 +4,49 @@
 --------------------------------------------------------------------------- */
 
 :root {
-    --neon-yellow: #ffd500;
-    --bg: #0a0a0c;
-    --fg: #f1f1f1;
-    /* Used by .wordmark-fill (and the .glitch effect's base text layer). */
-    --wordmark-gradient: linear-gradient(
-        to bottom,
-        #ffffff 0%,
-        #fff3b0 12%,
-        #ffd500 42%,
-        #ff6a00 72%,
-        #ff1a1a 100%
-    );
+    /* Video-aligned palette — extracted from the game-main-menu.mp4 banner:
+       warm dark browns, amber-gold, sage and cream. */
+    --accent: #c39435; /* amber-gold — primary accent */
+    --accent-bright: #d4a83f; /* brighter amber for small text legibility */
+    --sage: #70976d; /* olive/sage — secondary accent */
+    --cream: #e8dfc8; /* warm off-white — text + borders */
+    --bg: #17100a; /* warm dark brown — page background */
+    --fg: #e8dfc8; /* text foreground (alias of --cream) */
+
+    /* Win95 chrome — a warm reinterpretation of the classic plastic bevel
+       system: sharp corners, flat solid faces, hard bevels instead of
+       glows/blur. */
+    --win-face: #c9a45c; /* raised button face (warm tan) */
+    --win-face-text: #241708; /* text on the raised face */
+    --win-hi: #ecd9a8; /* raised light bevel (top/left) */
+    --win-lo: #8a6b30; /* raised dark bevel (bottom/right) */
+    --win-shadow: #4a3820; /* deep shadow */
+    --win-well: #2a1e10; /* sunken well interior */
+    --win-title-a: #8f5a1e; /* window title bar gradient top */
+    --win-title-b: #6e4416; /* window title bar gradient bottom */
+    --win-title-text: #f3e5c0; /* window title bar text */
+
+    /* Typography roles — one voice per job:
+       --font-display: Orbitron, big headings / wordmarks.
+       --font-body: Space Grotesk, readable paragraphs + UI text.
+       --font-mono: VT323, small labels / terminal accents only. */
+    --font-display: "Orbitron", sans-serif;
+    --font-body: "Space Grotesk", system-ui, sans-serif;
+    --font-mono: "VT323", ui-monospace, monospace;
+
+    /* Shared content measure — all sections stack to the same width so the
+       page reads as one column with a consistent rhythm. */
+    --section-max: 1080px;
+}
+
+html {
+    /* Smooth scroll for in-page anchors (e.g. the "Watch the Trailer"
+       button). Disabled for reduced-motion users below. */
+    scroll-behavior: smooth;
+    scroll-padding-top: 1rem;
+    /* Retro square scrollbar (Firefox). */
+    scrollbar-width: thin;
+    scrollbar-color: var(--win-lo) var(--win-well);
 }
 
 body {
@@ -23,13 +54,36 @@ body {
     padding: 0;
     background-color: var(--bg);
     color: var(--fg);
-    font-family:
-        system-ui,
-        -apple-system,
-        BlinkMacSystemFont,
-        "Segoe UI",
-        Roboto,
-        sans-serif;
+    font-family: var(--font-body);
+    line-height: 1.6;
+}
+
+/* Win95-style square scrollbar (WebKit/Blink): a beveled tan thumb in a
+   sunken dark track. */
+::-webkit-scrollbar {
+    width: 14px;
+    height: 14px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--win-well);
+    box-shadow: inset 1px 1px 0 var(--win-shadow);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--win-face);
+    box-shadow:
+        inset 1px 1px 0 var(--win-hi),
+        inset -1px -1px 0 var(--win-lo);
+}
+
+::-webkit-scrollbar-corner {
+    background: var(--win-well);
+}
+
+::selection {
+    background: var(--accent);
+    color: var(--win-face-text);
 }
 
 /* Override the Vite template's #app width so the hero is full-bleed. */
@@ -38,30 +92,204 @@ body {
     max-width: none;
 }
 
-/* ---------- Shared mixtape-style utilities ---------- */
-.wordmark-fill {
-    background-image: var(--wordmark-gradient);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    -webkit-text-fill-color: transparent;
+/* ---------- Shared utilities ---------- */
+/* Visually hidden but present for screen readers + SEO — the hero's h1
+   holds the page title ("VIDEO.8") without displaying it. */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
 }
 
-.crt-scanlines::after {
+/* ---------- Section header system ---------- */
+/* Every content section opens with the same two-part header: a small
+   VT323 "tape label" eyebrow and an Orbitron display title. */
+.section-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 1.05rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0;
+}
+
+.section-eyebrow::before {
     content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    z-index: 30;
-    background-image: repeating-linear-gradient(
-        to bottom,
-        rgba(0, 0, 0, 0) 0px,
-        rgba(0, 0, 0, 0) 2px,
-        rgba(0, 0, 0, 0.18) 3px,
-        rgba(0, 0, 0, 0.18) 4px
-    );
-    mix-blend-mode: multiply;
-    opacity: 0.5;
+    width: 28px;
+    height: 2px;
+    background: var(--accent);
+}
+
+.section-title {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+    line-height: 1.1;
+    color: var(--fg);
+    margin: 0.75rem 0 0;
+}
+
+/* ---------- CTA button (one button language everywhere) ---------- */
+/* Win95 raised button: warm tan face, hard bevels (light top-left, dark
+   bottom-right), and a pressed state that inverts the bevels. No radius,
+   no glow, no blur. */
+.cta-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    padding: 0.5rem 1.4rem;
+    border-radius: 0;
+    border: none;
+    background: var(--win-face);
+    color: var(--win-face-text);
+    font-family: var(--font-mono);
+    font-size: 1.15rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow:
+        inset 2px 2px 0 var(--win-hi),
+        inset -2px -2px 0 var(--win-lo),
+        0 3px 0 rgba(0, 0, 0, 0.45);
+    transition:
+        filter 0.15s ease,
+        box-shadow 0.15s ease,
+        transform 0.15s ease;
+}
+
+.cta-btn:hover {
+    filter: brightness(1.06);
+}
+
+.cta-btn:active {
+    transform: translateY(2px);
+    box-shadow:
+        inset -2px -2px 0 var(--win-hi),
+        inset 2px 2px 0 var(--win-lo),
+        0 1px 0 rgba(0, 0, 0, 0.45);
+}
+
+.cta-btn:focus-visible {
+    outline: 1px dotted var(--cream);
+    outline-offset: 3px;
+}
+
+/* Secondary Win95 button (footer social links). Same raised-bevel
+   language as .cta-btn, slightly tighter. */
+.glass-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 1rem;
+    border-radius: 0;
+    border: none;
+    background: var(--win-face);
+    color: var(--win-face-text);
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow:
+        inset 2px 2px 0 var(--win-hi),
+        inset -2px -2px 0 var(--win-lo),
+        0 3px 0 rgba(0, 0, 0, 0.45);
+    transition:
+        filter 0.15s ease,
+        box-shadow 0.15s ease,
+        transform 0.15s ease;
+}
+
+.glass-btn:hover {
+    filter: brightness(1.06);
+}
+
+.glass-btn:active {
+    transform: translateY(2px);
+    box-shadow:
+        inset -2px -2px 0 var(--win-hi),
+        inset 2px 2px 0 var(--win-lo),
+        0 1px 0 rgba(0, 0, 0, 0.45);
+}
+
+.glass-btn:focus-visible {
+    outline: 1px dotted var(--cream);
+    outline-offset: 3px;
+}
+
+/* ---------- Win95 window chrome (shared by modals + lightbox) ---------- */
+/* A real "window": beveled frame, gradient title bar with a square
+   beveled close button. Used by the store welcome dialog and the
+   screenshot lightbox so they read as plastic desktop objects. */
+.v8-window {
+    position: relative;
+    background: var(--win-well);
+    box-shadow:
+        inset 1px 1px 0 rgba(236, 217, 168, 0.28),
+        inset -1px -1px 0 var(--win-shadow),
+        0 12px 0 -4px rgba(0, 0, 0, 0.5);
+}
+
+.v8-title-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.3rem 0.45rem 0.3rem 0.8rem;
+    background: linear-gradient(180deg, var(--win-title-a), var(--win-title-b));
+    color: var(--win-title-text);
+    font-family: var(--font-mono);
+    font-size: 1.05rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    box-shadow: inset 0 1px 0 rgba(243, 229, 192, 0.35);
+    user-select: none;
+}
+
+.v8-title-close {
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: var(--win-face);
+    color: var(--win-face-text);
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow:
+        inset 1px 1px 0 var(--win-hi),
+        inset -1px -1px 0 var(--win-lo);
+    transition: filter 0.15s ease, box-shadow 0.15s ease;
+}
+
+.v8-title-close:hover {
+    filter: brightness(1.08);
+}
+
+.v8-title-close:active {
+    box-shadow:
+        inset -1px -1px 0 var(--win-hi),
+        inset 1px 1px 0 var(--win-lo);
+}
+
+.v8-title-close:focus-visible {
+    /* Dark dotted outline so it reads against the amber title bar. */
+    outline: 1px dotted var(--win-face-text);
+    outline-offset: 2px;
 }
 
 .film-grain::before {
@@ -74,202 +302,9 @@ body {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-.glass-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.6rem 1rem;
-    border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    background: rgba(255, 255, 255, 0.05);
-    backdrop-filter: blur(12px);
-    color: var(--fg);
-    text-decoration: none;
-    transition:
-        transform 0.2s ease,
-        border-color 0.2s ease,
-        background 0.2s ease,
-        box-shadow 0.2s ease,
-        color 0.2s ease;
-}
-
-.glass-btn:hover {
-    transform: translateY(-2px);
-    border-color: rgba(255, 213, 0, 0.6);
-    background: rgba(255, 255, 255, 0.1);
-    box-shadow: 0 0 24px -4px rgba(255, 213, 0, 0.6);
-    color: #fff;
-}
-
-.glass-btn:focus-visible {
-    outline: 2px solid var(--neon-yellow);
-    outline-offset: 2px;
-}
-
-/* ---------- VHS glitch (use:glitch action) ---------- */
-/* Shared visuals for the use:glitch Svelte action (src/actions/glitch.js).
-   The action toggles `.glitching` and sets --glitch-dur / --glitch-int /
-   --glitch-cold / --glitch-warm per burst; drop `use:glitch` (plus the
-   .glitch class and data-text) on any element to get the effect.
-
-   Two layered copies of the element's text (cold/cyan + warm/red channels,
-   from attr(data-text)) get sliced into horizontal bands and displaced in
-   short bursts — RGB fringing like corrupted tape. The gradients are
-   hardcoded here on purpose: the action overrides --glitch-cold/warm to
-   "0"/"1" for channel dropout, so the layer backgrounds must not read from
-   those variables. */
-
-.glitch {
-    position: relative;
-    display: inline-block;
-}
-
-.glitch::before,
-.glitch::after {
-    content: attr(data-text);
-    position: absolute;
-    inset: 0;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    -webkit-text-fill-color: transparent;
-    pointer-events: none;
-    opacity: 0;
-}
-
-.glitch::before {
-    /* Cold (cyan) channel. */
-    background-image: linear-gradient(
-        to bottom,
-        #eaffff 0%,
-        #7df9ff 30%,
-        #00d8ff 62%,
-        #0070ff 100%
-    );
-}
-
-.glitch::after {
-    /* Warm (red/magenta) channel. */
-    background-image: linear-gradient(
-        to bottom,
-        #fff0f2 0%,
-        #ff7a9c 24%,
-        #ff1a4b 58%,
-        #ff0040 100%
-    );
-}
-
-/* Burst active: a "0" channel multiplier gives a 0s animation duration,
-   which completes instantly (invisibly) — that's the channel dropout. */
-.glitch.glitching {
-    animation: glitch-jitter var(--glitch-dur, 0.4s) steps(1);
-}
-
-.glitch.glitching::before {
-    animation: glitch-slice-cold
-        calc(var(--glitch-dur, 0.4s) * var(--glitch-cold, 1)) steps(1);
-}
-
-.glitch.glitching::after {
-    animation: glitch-slice-warm
-        calc(var(--glitch-dur, 0.4s) * var(--glitch-warm, 1)) steps(1);
-}
-
-@keyframes glitch-jitter {
-    0%,
-    86%,
-    100% {
-        transform: translate(0, 0);
-    }
-    87% {
-        transform: translate(calc(var(--glitch-int, 1) * 1px), 0);
-    }
-    89% {
-        transform: translate(calc(var(--glitch-int, 1) * -2px), 1px);
-    }
-    92% {
-        transform: translate(calc(var(--glitch-int, 1) * 2px), -1px);
-    }
-    95% {
-        transform: translate(calc(var(--glitch-int, 1) * -1px), 0);
-    }
-}
-
-@keyframes glitch-slice-cold {
-    0%,
-    84%,
-    100% {
-        opacity: 0;
-        clip-path: inset(0 0 0 0);
-        transform: translate(0, 0);
-    }
-    85% {
-        opacity: 0.85;
-        clip-path: inset(8% 0 58% 0);
-        transform: translate(calc(var(--glitch-int, 1) * -5px), -1px);
-    }
-    88% {
-        opacity: 0.85;
-        clip-path: inset(46% 0 30% 0);
-        transform: translate(calc(var(--glitch-int, 1) * 4px), 1px);
-    }
-    91% {
-        opacity: 0.7;
-        clip-path: inset(72% 0 6% 0);
-        transform: translate(calc(var(--glitch-int, 1) * -4px), 2px);
-    }
-    94% {
-        opacity: 0.85;
-        clip-path: inset(22% 0 50% 0);
-        transform: translate(calc(var(--glitch-int, 1) * 5px), -2px);
-    }
-    97% {
-        opacity: 0;
-        clip-path: inset(0 0 0 0);
-        transform: translate(0, 0);
-    }
-}
-
-@keyframes glitch-slice-warm {
-    0%,
-    76%,
-    100% {
-        opacity: 0;
-        clip-path: inset(0 0 0 0);
-        transform: translate(0, 0);
-    }
-    77% {
-        opacity: 0.85;
-        clip-path: inset(62% 0 18% 0);
-        transform: translate(calc(var(--glitch-int, 1) * 4px), 2px);
-    }
-    80% {
-        opacity: 0.85;
-        clip-path: inset(12% 0 66% 0);
-        transform: translate(calc(var(--glitch-int, 1) * -5px), -1px);
-    }
-    84% {
-        opacity: 0.7;
-        clip-path: inset(38% 0 34% 0);
-        transform: translate(calc(var(--glitch-int, 1) * 3px), -2px);
-    }
-    88% {
-        opacity: 0.85;
-        clip-path: inset(80% 0 4% 0);
-        transform: translate(calc(var(--glitch-int, 1) * -3px), 1px);
-    }
-    92% {
-        opacity: 0;
-        clip-path: inset(0 0 0 0);
-        transform: translate(0, 0);
-    }
-}
-
 @media (prefers-reduced-motion: reduce) {
-    .glitch.glitching,
-    .glitch.glitching::before,
-    .glitch.glitching::after {
-        animation: none;
+    html {
+        scroll-behavior: auto;
     }
 }
 
