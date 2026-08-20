@@ -21,8 +21,7 @@ import heroVideoWebm from "./assets/banner/game-main-menu-loop.webm";
 import websiteBlurb from "./assets/WEBSITEBLURB.md?raw";
 
 // The game icon (V8 logo mark) — shown in the Synopsis tagline where the
-// text wordmark used to be. The same artwork is also the browser favicon
-// (public/favicon.svg).
+// text wordmark used to be.
 import gameIcon from "./assets/Game Icon/Transparent.svg";
 
 /** @type {string} */
