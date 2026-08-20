@@ -46,10 +46,10 @@
     .video-bezel {
         position: relative;
         padding: 14px 14px 10px;
-        background: #3a2c1a;
+        background: var(--win-face);
         border: 1px solid var(--win-shadow);
         box-shadow:
-            inset 1px 1px 0 rgba(236, 217, 168, 0.15),
+            inset 1px 1px 0 var(--win-hi),
             inset -1px -1px 0 var(--win-shadow),
             0 12px 0 -4px rgba(0, 0, 0, 0.55);
     }
@@ -84,6 +84,6 @@
         font-size: 1rem;
         letter-spacing: 0.2em;
         text-transform: uppercase;
-        color: rgba(195, 148, 53, 0.8);
+        color: var(--win-face-text);
     }
 </style>

@@ -1,6 +1,6 @@
 <script lang="ts">
     import { onMount } from "svelte";
-    import { animate, createTimeline } from "animejs";
+    import { createTimeline } from "animejs";
     import { stagger } from "animejs/utils";
 
     // Site data (links, socials, media) lives in src/content.js;
@@ -160,22 +160,9 @@
     }
 
     onMount(() => {
-        // Retro flicker on the splash button. The floor is 0.6 (not lower)
-        // so the accent text never blends into the dark backdrop enough to
-        // fail the 3:1 large-text contrast ratio mid-pulse — Lighthouse
-        // samples the button at random animation phases and flagged 0.3.
-        const pulseAnimation = animate(startBtn, {
-            opacity: [1, 0.6],
-            duration: 800,
-            alternate: true,
-            loop: true,
-            ease: "inOutSine",
-        });
-
         window.addEventListener("keydown", onLightboxKeydown);
 
         return () => {
-            pulseAnimation.pause();
             window.removeEventListener("keydown", onLightboxKeydown);
             // Tidy up in case the component unmounts while a modal is open.
             document.body.style.overflow = "";
@@ -299,7 +286,7 @@
         left: 0;
         width: 100vw;
         height: 100vh;
-        background: #100c07;
+        background: var(--bg);
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -323,9 +310,9 @@
         border: none;
         border-radius: 0;
         color: var(--win-face-text);
-        font-family: "VT323", ui-monospace, monospace;
-        font-size: 3rem;
-        padding: 14px 38px;
+        font-family: var(--font-mono);
+        font-size: 2.2rem;
+        padding: 14px 25px;
         cursor: pointer;
         text-transform: uppercase;
         box-shadow:
@@ -341,7 +328,7 @@
     }
 
     .insert-coin-btn:hover {
-        filter: brightness(1.06);
+        filter: brightness(1);
     }
 
     .insert-coin-btn:active {
@@ -359,11 +346,11 @@
         position: absolute;
         left: 0;
         top: 0;
-        width: 100%;
+        width: 60%;
         aspect-ratio: 1;
         border-radius: 50%;
-        background: var(--accent);
-        box-shadow: 0 0 20px rgba(195, 148, 53, 0.9);
+        background: #dda15e;
+        box-shadow: 0 0 20px rgba(221, 161, 94, 1);
         transform: translate(
             calc(var(--liquid-x, -999px) - 50%),
             calc(var(--liquid-y, -999px) - 50%)

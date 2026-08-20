@@ -91,14 +91,14 @@
         overflow: hidden;
         cursor: zoom-in;
         box-shadow:
-            inset 1px 1px 0 rgba(236, 217, 168, 0.16),
+            inset 1px 1px 0 var(--win-hi),
             inset -1px -1px 0 var(--win-shadow);
         transition: filter 0.2s ease;
     }
 
     .card:focus-visible,
     .card:hover {
-        outline: 1px dotted rgba(232, 223, 200, 0.8);
+        outline: 1px dotted var(--cream);
         outline-offset: 3px;
     }
 

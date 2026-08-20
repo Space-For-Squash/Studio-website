@@ -76,7 +76,7 @@
         <h1 class="sr-only">VIDEO.8</h1>
         <p class="brand-credits">A Video Game by Space for Squash</p>
 
-        <div class="hero-bottom">
+        <!-- <div class="hero-bottom">
             <span class="status-badge">
                 <span class="badge-dot"></span>
                 Coming Soon
@@ -108,7 +108,7 @@
                     </a>
                 {/each}
             </nav>
-        </div>
+        </div> -->
     </div>
 </header>
 
@@ -177,7 +177,7 @@
         padding: 1.5rem 3.5rem 1.75rem;
         background: var(--win-well);
         box-shadow:
-            inset 1px 1px 0 rgba(236, 217, 168, 0.28),
+            inset 1px 1px 0 var(--win-hi),
             inset -1px -1px 0 var(--win-shadow),
             0 10px 0 -4px rgba(0, 0, 0, 0.55);
     }
@@ -203,7 +203,7 @@
         letter-spacing: 0.25em;
         box-shadow:
             inset 1px 1px 0 var(--win-shadow),
-            inset -1px -1px 0 rgba(236, 217, 168, 0.2);
+            inset -1px -1px 0 var(--win-hi);
     }
 
     .badge-dot {

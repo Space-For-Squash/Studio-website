@@ -3,36 +3,61 @@
    Section-specific styles live in their own components (src/components/).
 --------------------------------------------------------------------------- */
 
-:root {
-    /* Video-aligned palette — extracted from the game-main-menu.mp4 banner:
-       warm dark browns, amber-gold, sage and cream. */
-    --accent: #c39435; /* amber-gold — primary accent */
-    --accent-bright: #d4a83f; /* brighter amber for small text legibility */
-    --sage: #70976d; /* olive/sage — secondary accent */
-    --cream: #e8dfc8; /* warm off-white — text + borders */
-    --bg: #17100a; /* warm dark brown — page background */
-    --fg: #e8dfc8; /* text foreground (alias of --cream) */
+@font-face {
+    font-family: "TAMPOOL";
+    src: url("./assets/Website Assets/Fonts/TAMPOOL.ttf") format("truetype");
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
 
-    /* Win95 chrome — a warm reinterpretation of the classic plastic bevel
-       system: sharp corners, flat solid faces, hard bevels instead of
-       glows/blur. */
-    --win-face: #c9a45c; /* raised button face (warm tan) */
-    --win-face-text: #241708; /* text on the raised face */
-    --win-hi: #ecd9a8; /* raised light bevel (top/left) */
-    --win-lo: #8a6b30; /* raised dark bevel (bottom/right) */
-    --win-shadow: #4a3820; /* deep shadow */
-    --win-well: #2a1e10; /* sunken well interior */
-    --win-title-a: #8f5a1e; /* window title bar gradient top */
-    --win-title-b: #6e4416; /* window title bar gradient bottom */
-    --win-title-text: #f3e5c0; /* window title bar text */
+@font-face {
+    font-family: "Impact";
+    src: url("./assets/Website Assets/Fonts/impact.ttf") format("truetype");
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "VCR_OSD_MONO";
+    src: url("./assets/Website Assets/Fonts/VCR_OSD_MONO_1.001.ttf") format("truetype");
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+:root {
+    /* Website Visual Guide palette:
+       cream background, red-orange accent, dark charcoal text. */
+    --accent: #D34215; /* red-orange — primary accent */
+    --accent-bright: #E04A1A; /* brighter red-orange for small text */
+    --sage: #70976d; /* olive/sage — secondary accent */
+    --bg: #F4E4CD; /* warm cream — page background */
+    --fg: #2F2E2C; /* dark charcoal — text foreground */
+    --cream: #2F2E2C; /* dark text colour (alias of --fg) */
+
+    /* Win95 chrome — warm light-theme reinterpretation:
+       sharp corners, flat solid faces, hard bevels. */
+    --win-face: #B8956A; /* raised button face (darker tan) */
+    --win-face-text: #2F2E2C; /* dark charcoal text on buttons */
+    --win-hi: #F4E8D8; /* raised light bevel (top/left) */
+    --win-lo: #9A7A50; /* raised dark bevel (bottom/right) */
+    --win-shadow: #6A5838; /* deep shadow */
+    --win-well: #E0D0B0; /* sunken well interior */
+    --win-title-a: #D34215; /* window title bar gradient top */
+    --win-title-b: #A83010; /* window title bar gradient bottom */
+    --win-title-text: #F4E4CD; /* window title bar text */
 
     /* Typography roles — one voice per job:
-       --font-display: Orbitron, big headings / wordmarks.
-       --font-body: Space Grotesk, readable paragraphs + UI text.
-       --font-mono: VT323, small labels / terminal accents only. */
-    --font-display: "Orbitron", sans-serif;
-    --font-body: "Space Grotesk", system-ui, sans-serif;
-    --font-mono: "VT323", ui-monospace, monospace;
+       --font-display: TAMPOOL, big headings / wordmarks.
+       --font-sub: Impact, subheaders.
+       --font-body: VCR_OSD_MONO, readable paragraphs + UI text.
+       --font-mono: VCR_OSD_MONO, small labels / terminal accents only. */
+    --font-display: "TAMPOOL", Impact, sans-serif;
+    --font-sub: "Impact", sans-serif;
+    --font-body: "VCR_OSD_MONO", ui-monospace, monospace;
+    --font-mono: "VCR_OSD_MONO", ui-monospace, monospace;
 
     /* Shared content measure — all sections stack to the same width so the
        page reads as one column with a consistent rhythm. */
@@ -233,7 +258,7 @@ body {
     position: relative;
     background: var(--win-well);
     box-shadow:
-        inset 1px 1px 0 rgba(236, 217, 168, 0.28),
+        inset 1px 1px 0 var(--win-hi),
         inset -1px -1px 0 var(--win-shadow),
         0 12px 0 -4px rgba(0, 0, 0, 0.5);
 }
@@ -250,7 +275,7 @@ body {
     font-size: 1.05rem;
     letter-spacing: 0.15em;
     text-transform: uppercase;
-    box-shadow: inset 0 1px 0 rgba(243, 229, 192, 0.35);
+    box-shadow: inset 0 1px 0 rgba(240, 232, 216, 0.35);
     user-select: none;
 }
 
@@ -266,7 +291,7 @@ body {
     border-radius: 0;
     background: var(--win-face);
     color: var(--win-face-text);
-    font-family: var(--font-body);
+    font-family: var(--font-mono);
     font-size: 0.8rem;
     line-height: 1;
     cursor: pointer;
@@ -287,7 +312,7 @@ body {
 }
 
 .v8-title-close:focus-visible {
-    /* Dark dotted outline so it reads against the amber title bar. */
+    /* Dotted outline so it reads against the red-orange title bar. */
     outline: 1px dotted var(--win-face-text);
     outline-offset: 2px;
 }

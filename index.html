@@ -7,8 +7,8 @@
             name="description"
             content="VIDEO.8 — a cosy, first-person shop sim set in a sleepy seaside town by Space for Squash. Coming soon on Steam. Restore dusty tapes, curate the shelves, and settle into the slow life."
         />
-        <meta name="theme-color" content="#17100a" />
-        <meta name="color-scheme" content="dark" />
+        <meta name="theme-color" content="#F4E4CD" />
+        <meta name="color-scheme" content="light" />
 
         <!-- Critical first-paint CSS: a hand-maintained mirror of the splash
              styles in src/App.svelte, so the "Press Start" screen paints
@@ -16,24 +16,25 @@
              App.svelte when styling the splash. -->
         <style>
             :root {
-                /* Video-aligned palette (mirror of src/app.css — the splash
-                   paints before the app CSS loads). */
-                --accent: #c39435;
+                /* Website Visual Guide palette (mirror of src/app.css — the
+                   splash paints before the app CSS loads). */
+                --accent: #D34215;
+                --accent-bright: #E04A1A;
                 --sage: #70976d;
-                --cream: #e8dfc8;
-                --bg: #17100a;
-                --fg: #e8dfc8;
+                --bg: #F4E4CD;
+                --fg: #2F2E2C;
+                --cream: #2F2E2C;
                 /* Win95 chrome tokens (mirror of src/app.css). */
-                --win-face: #c9a45c;
-                --win-face-text: #241708;
-                --win-hi: #ecd9a8;
-                --win-lo: #8a6b30;
-                --win-shadow: #4a3820;
-                --win-well: #2a1e10;
+                --win-face: #B8956A;
+                --win-face-text: #2F2E2C;
+                --win-hi: #F4E8D8;
+                --win-lo: #9A7A50;
+                --win-shadow: #6A5838;
+                --win-well: #E0D0B0;
                 /* Mirror of the typography roles in src/app.css. */
-                --font-display: "Orbitron", sans-serif;
-                --font-body: "Space Grotesk", system-ui, sans-serif;
-                --font-mono: "VT323", ui-monospace, monospace;
+                --font-display: "TAMPOOL", Impact, sans-serif;
+                --font-body: "VCR_OSD_MONO", ui-monospace, monospace;
+                --font-mono: "VCR_OSD_MONO", ui-monospace, monospace;
             }
             html,
             body {
@@ -55,7 +56,7 @@
                 left: 0;
                 width: 100vw;
                 height: 100vh;
-                background: #100c07;
+                background: var(--bg);
                 display: flex;
                 flex-direction: column;
                 justify-content: center;
@@ -84,7 +85,7 @@
                 border: none;
                 border-radius: 0;
                 color: var(--win-face-text);
-                font-family: "VT323", ui-monospace, monospace;
+                font-family: var(--font-mono);
                 font-size: 3rem;
                 padding: 14px 38px;
                 cursor: pointer;
@@ -118,7 +119,7 @@
                 aspect-ratio: 1;
                 border-radius: 50%;
                 background: var(--accent);
-                box-shadow: 0 0 20px rgba(195, 148, 53, 0.9);
+                box-shadow: 0 0 20px rgba(211, 66, 21, 0.9);
                 transform: translate(
                     calc(var(--liquid-x, -999px) - 50%),
                     calc(var(--liquid-y, -999px) - 50%)
@@ -203,42 +204,10 @@
 
         <title>Space for Squash</title>
 
-        <!-- Fonts: preconnect + only the weights actually used.
-             Orbitron (display headings) + Space Grotesk (readable body) +
-             VT323 (labels/terminal accents only). -->
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-
         <!-- Third-party origins the page actually talks to: the embedded
              trailer (YouTube nocookie) and the Steam wishlist button. -->
         <link rel="preconnect" href="https://www.youtube-nocookie.com" />
         <link rel="preconnect" href="https://store.steampowered.com" />
-
-        <!-- Fonts: the stylesheet is preloaded (fetch starts at HTML parse)
-             but applied asynchronously (media=print swap) so it never blocks
-             the splash's first paint — the inlined critical CSS above already
-             styles the splash, and display=swap means text shows in fallback
-             until the woff2s arrive. NOTE: do NOT add <link rel=preload
-             as=font> for the woff2 files — the splash doesn't need them and
-             preloading them steals bandwidth from the JS bundle on slow
-             connections. -->
-        <link
-            rel="preload"
-            as="style"
-            href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Space+Grotesk:wght@400;700&family=VT323&display=swap"
-        />
-        <link
-            href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Space+Grotesk:wght@400;700&family=VT323&display=swap"
-            rel="stylesheet"
-            media="print"
-            onload="this.media='all'"
-        />
-        <noscript>
-            <link
-                href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Space+Grotesk:wght@400;700&family=VT323&display=swap"
-                rel="stylesheet"
-            />
-        </noscript>
 
         <!-- Structured data: VideoGame schema for rich results.
              Only fields backed by real, announced facts are included — no

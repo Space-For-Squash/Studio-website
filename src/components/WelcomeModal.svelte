@@ -74,9 +74,9 @@
         align-items: center;
         justify-content: center;
         padding: 1.5rem;
-        background-color: rgba(20, 14, 7, 0.96);
+        background-color: rgba(47, 46, 44, 0.96);
         background-image: repeating-conic-gradient(
-            rgba(195, 148, 53, 0.06) 0% 25%,
+            rgba(211, 66, 21, 0.06) 0% 25%,
             transparent 0% 50%
         );
         background-size: 32px 32px;
@@ -127,7 +127,7 @@
         font-weight: 900;
         font-size: clamp(1.5rem, 3vw, 2rem);
         line-height: 1.1;
-        color: var(--accent-bright);
+        color: var(--accent);
         margin: 0 0 0.35rem;
     }
 
@@ -151,14 +151,14 @@
         color: var(--fg);
         margin: 1.75rem 0 0.5rem;
         padding-bottom: 0.35rem;
-        border-bottom: 1px solid rgba(195, 148, 53, 0.35);
+        border-bottom: 1px solid rgba(211, 66, 21, 0.35);
     }
 
     .welcome-p {
         font-family: var(--font-body);
         font-size: 1.05rem;
         line-height: 1.75;
-        color: rgba(232, 223, 200, 0.85);
+        color: var(--fg);
         margin: 0 0 1rem;
         max-width: 65ch;
     }

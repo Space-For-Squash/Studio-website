@@ -67,13 +67,14 @@ export const heroBannerMode = "video";
 // Store platforms — add more entries here as the game launches on them.
 // `icon` is SVG inner markup rendered inside a 24×24 outline icon.
 export const platforms = [
-    {
-        name: "Steam",
-        label: "Steam",
-        sub: "Wishlist on",
-        url: "#", // TODO: replace with the real Steam wishlist URL
-        icon: `<rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/>`,
-    },
+    // TODO: re-add Steam once the game is wishlisted.
+    // {
+    //     name: "Steam",
+    //     label: "Steam",
+    //     sub: "Wishlist on",
+    //     url: "",
+    //     icon: `<rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/>`,
+    // },
 ];
 
 // Social links shown in the footer.

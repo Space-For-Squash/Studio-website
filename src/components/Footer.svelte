@@ -91,10 +91,10 @@
         font-family: var(--font-mono);
         font-size: 1.05rem;
         letter-spacing: 0.05em;
-        color: rgba(232, 223, 200, 0.65);
+        color: var(--fg);
         box-shadow:
             inset 1px 1px 0 var(--win-shadow),
-            inset -1px -1px 0 rgba(236, 217, 168, 0.18);
+            inset -1px -1px 0 var(--win-hi);
     }
 
     .content-rating p {
@@ -116,7 +116,7 @@
         padding: 0.75rem 1rem;
         box-shadow:
             inset 1px 1px 0 var(--win-shadow),
-            inset -1px -1px 0 rgba(236, 217, 168, 0.18);
+            inset -1px -1px 0 var(--win-hi);
     }
 
     .studio-logo-img {
@@ -135,7 +135,7 @@
     }
 
     .copyright {
-        color: rgba(232, 223, 200, 0.4);
+        color: var(--fg);
     }
 
     .copyright p {

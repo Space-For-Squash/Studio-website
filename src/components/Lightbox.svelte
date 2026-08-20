@@ -357,9 +357,9 @@
         align-items: center;
         justify-content: center;
         padding: 1.5rem;
-        background-color: rgba(20, 14, 7, 0.96);
+        background-color: rgba(47, 46, 44, 0.96);
         background-image: repeating-conic-gradient(
-            rgba(195, 148, 53, 0.06) 0% 25%,
+            rgba(211, 66, 21, 0.06) 0% 25%,
             transparent 0% 50%
         );
         background-size: 32px 32px;
@@ -538,10 +538,10 @@
         font-family: var(--font-mono);
         font-size: 1.1rem;
         letter-spacing: 0.1em;
-        color: rgba(195, 148, 53, 0.9);
-        background: rgba(20, 14, 7, 0.85);
+        color: var(--accent);
+        background: rgba(47, 46, 44, 0.85);
         padding: 0.15rem 0.85rem;
-        border: 1px solid rgba(195, 148, 53, 0.4);
+        border: 1px solid rgba(211, 66, 21, 0.4);
         border-radius: 0;
         animation: pan-hint-fade 2.6s ease forwards;
     }

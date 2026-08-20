@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { gameIconSource, platforms } from "../content";
+    import { gameIconSource } from "../content";
 
     // Fired when the marquee "Enter" button is pressed — the parent opens the
     // store welcome modal.
@@ -52,17 +52,9 @@
         customer in front of you. Well… that, and one mystery tape that's
         about to make things more interesting.
     </p>
-    <div class="synopsis-ctas">
+    <!-- <div class="synopsis-ctas">
         <a class="cta-btn" href="#trailer">▶ Watch the Trailer</a>
-        <a
-            class="cta-btn"
-            href={platforms[0].url}
-            target="_blank"
-            rel="noopener noreferrer"
-        >
-            Wishlist on Steam
-        </a>
-    </div>
+    </div> -->
 </section>
 
 <style>
@@ -92,7 +84,7 @@
         /* The game icon (Transparent.svg) replaces the text wordmark. The
            SVG's viewBox is cropped to the artwork (2.2:1), so cap the width
            and let the height follow — no dead space around the icon. */
-        width: min(240px, 50vw);
+        width: min(170px, 50vw);
         height: auto;
         display: block;
         margin: 0;
@@ -167,14 +159,14 @@
     .tagline-sub {
         font-family: var(--font-mono);
         font-size: 1.6rem;
-        color: rgba(232, 223, 200, 0.85);
+        color: var(--fg);
         margin: 0 0 2.5rem;
     }
 
     .summary {
         font-family: var(--font-body);
         font-size: 1.15rem;
-        color: rgba(232, 223, 200, 0.85);
+        color: var(--fg);
         max-width: 62ch;
         margin: 0 auto;
     }
