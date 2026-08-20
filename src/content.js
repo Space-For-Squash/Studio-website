@@ -140,8 +140,8 @@ export const welcomeBlurb = parseBlurb(websiteBlurb);
 // Trailer — swap these for the official V8 trailer when it exists. The
 // current video is a placeholder.
 export const trailer = {
-    videoId: "ZToicYcHIOU",
-    title: "Daily Calm | 10 Minute Mindfulness Meditation | Be Present",
+    videoId: "wdN-YdiMFGE",
+    title: "Video 8 | Gameplay Trailer",
 };
 
 export const trailerEmbedUrl = `https://www.youtube-nocookie.com/embed/${trailer.videoId}?autoplay=0&rel=0`;
