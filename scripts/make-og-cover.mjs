@@ -10,7 +10,7 @@
 import sharp from "sharp";
 import { readFile } from "node:fs/promises";
 
-const BANNER = "src/assets/banner/banner-test-1.jpg";
+const BANNER = "src/assets/banner/Banner.png";
 const OUT = "public/og-cover.jpg";
 const W = 1200;
 const H = 630;

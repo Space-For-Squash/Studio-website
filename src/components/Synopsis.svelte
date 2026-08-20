@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { platforms } from "../content";
+    import { gameIconSource, platforms } from "../content";
 
     // Fired when the marquee "Enter" button is pressed — the parent opens the
     // store welcome modal.
@@ -14,7 +14,13 @@
 
     <div class="taglines">
         <div class="tagline-row">
-            <p class="tagline-main">V8</p>
+            <img
+                class="tagline-main"
+                src={gameIconSource}
+                alt="V8"
+                width="720"
+                height="327"
+            />
             <button
                 class="store-enter-btn"
                 aria-label="Open the Video.8 store"
@@ -83,14 +89,13 @@
     }
 
     .tagline-main {
-        font-family: var(--font-display);
-        font-weight: 900;
-        font-size: clamp(2.5rem, 6vw, 4rem);
-        line-height: 1;
+        /* The game icon (Transparent.svg) replaces the text wordmark. The
+           SVG's viewBox is cropped to the artwork (2.2:1), so cap the width
+           and let the height follow — no dead space around the icon. */
+        width: min(240px, 50vw);
+        height: auto;
+        display: block;
         margin: 0;
-        color: var(--accent-bright);
-        /* Hard bitmap-style offset shadow instead of a glow. */
-        text-shadow: 3px 3px 0 var(--win-shadow);
     }
 
     /* Raised Win95 marquee button — same bevel language as .cta-btn. */

@@ -7,7 +7,7 @@
 // untouched when copy or links change.
 // ---------------------------------------------------------------------------
 
-import heroPictureSource from "./assets/banner/banner-test-1.jpg?w=640;960;1280;1600;1920;2560&format=avif;webp;jpg&as=picture";
+import heroPictureSource from "./assets/banner/Banner.png?w=640;960;1280;1600;1920;2560&format=avif;webp;jpg&as=picture";
 
 // The hero background video is a plain Vite asset import (the imagetools
 // `?as=picture` query above is for images only) — Vite serves .mp4/.webm as
@@ -19,6 +19,14 @@ import heroVideoWebm from "./assets/banner/game-main-menu-loop.webm";
 // (the single source of truth; edit the file, not this code), parsed into
 // simple blocks further down.
 import websiteBlurb from "./assets/WEBSITEBLURB.md?raw";
+
+// The game icon (V8 logo mark) — shown in the Synopsis tagline where the
+// text wordmark used to be. The same artwork is also the browser favicon
+// (public/favicon.svg).
+import gameIcon from "./assets/Game Icon/Transparent.svg";
+
+/** @type {string} */
+export const gameIconSource = gameIcon;
 
 /** @typedef {{
  *   sources: Record<string, string>,
@@ -138,12 +146,12 @@ export const trailer = {
 export const trailerEmbedUrl = `https://www.youtube-nocookie.com/embed/${trailer.videoId}?autoplay=0&rel=0`;
 
 // ---------------------------------------------------------------------------
-// Screenshot gallery — auto-discovered from the folder. Drop a new .jpg into
+// Screenshot gallery — auto-discovered from the folder. Drop a new .png into
 // src/assets/screenshots/ and it gets the same build-time image pipeline
 // (multiple widths + AVIF/WebP/JPEG) and appears in the gallery automatically.
 // ---------------------------------------------------------------------------
 
-const globImages = import.meta.glob("/src/assets/screenshots/*.jpg", {
+const globImages = import.meta.glob("/src/assets/screenshots/*.png", {
     eager: true,
     import: "default",
     // Rolldown (Vite 8) processes glob query strings via this option rather
@@ -151,7 +159,7 @@ const globImages = import.meta.glob("/src/assets/screenshots/*.jpg", {
     query: "?w=480;800;1200;1920&format=avif;webp;jpg&as=picture",
 });
 
-const globLogos = import.meta.glob("/src/assets/logos/*.svg", {
+const globLogos = import.meta.glob("/src/assets/Studio Logo/*.svg", {
     eager: true,
     import: "default",
 });

@@ -49,9 +49,9 @@ AVIF/WebP/JPEG, and the browser picks the right size/format via `srcset`/`sizes`
   The source should be **at least 2560px wide** so the top variant is native-res
   on 4K / 2×-DPR displays.
 - **Screenshots** (`src/assets/screenshots/`): widths `480–1920w`, auto-discovered
-  via `import.meta.glob` — drop a new `.jpg` in the folder and it appears in the
+  via `import.meta.glob` — drop a new `.png` in the folder and it appears in the
   gallery automatically.
-- **Logos** (`src/assets/logos/`): SVGs, rendered in the footer.
+- **Logos** (`src/assets/Studio Logo/`): SVGs, rendered in the footer.
 
 ## Social card
 

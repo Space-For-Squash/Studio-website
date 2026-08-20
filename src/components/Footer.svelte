@@ -124,9 +124,7 @@
         width: 200px;
         height: auto;
         max-width: 100%;
-        /* Force white — logos with baked-in dark fills stay readable on the
-           dark background regardless of their original colors. */
-        filter: brightness(0) invert(1);
+        /* Show the logo in its original colors (no white wash). */
         opacity: 0.9;
         display: block;
         transition: opacity 0.2s ease;
