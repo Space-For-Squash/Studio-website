@@ -2,7 +2,7 @@
 # Frank is missing. The tape is playing. Mobflix is watching.
 
 
-Welcome to (Town Name)! 
+Welcome to Seasyde Town! 
 
 We’re a friendly lot in this sleepy seaside town. Except for Jason Toehees. Avoid him at all costs!
 
@@ -24,7 +24,7 @@ Clean, restore, catalogue, and investigate forgotten videos as you build your sk
  
 ## Make Weird Friends
  
-The people of (Town Name) are friendly, we swear! 
+The people of Seasyde Town are friendly, we swear! 
  
 Make friends, take on favours, trade with collectors, and learn from the oddballs who care about old things. Some will help you find rare objects, and a few know more about Frank than they’re letting on.
  
@@ -38,7 +38,7 @@ No biggie, right?
  
 Unfortunately for them, you run a retro video store.
  
-## Enter BetaMaxx (Optional, because it’s a slight spoiler)
+## Enter BetaMaxx
  
 The deeper you investigate, the less stable reality becomes.
  
