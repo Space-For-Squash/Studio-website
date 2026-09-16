@@ -208,19 +208,19 @@
     .hero-note {
         position: absolute;
         z-index: 41;
-        top: clamp(84px, 12vh, 130px);
+        top: clamp(160px, 22vh, 220px);
         margin: 0;
         color: var(--bg);
         text-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
-        font-size: clamp(1.15rem, 2vw, 1.6rem);
+        font-size: clamp(1.75rem, 3vw, 2.4rem);
     }
 
     .hero-note-left {
-        left: clamp(1rem, 4vw, 3rem);
+        left: clamp(2.5rem, 7vw, 5rem);
     }
 
     .hero-note-right {
-        right: clamp(1rem, 4vw, 3rem);
+        right: clamp(2.5rem, 7vw, 5rem);
         text-align: right;
     }
 
@@ -239,8 +239,9 @@
         }
 
         .hero-note-left {
-            top: clamp(72px, 10vh, 96px);
-            font-size: 1.1rem;
+            top: clamp(140px, 20vh, 180px);
+            left: clamp(2rem, 9vw, 3rem);
+            font-size: 1.7rem;
         }
     }
 

@@ -243,3 +243,21 @@ export const studioLogos = Object.entries(globLogos).map(([, src]) => ({
     src: /** @type {string} */ (src),
     url: "https://spaceforsquash.com",
 }));
+
+/** @typedef {{
+ *   key: string,
+ *   label: string,
+ *   path: string,
+ *   anchor?: string
+ * }} NavLink */
+
+// Shared between NavigationBar (top nav) and Footer (footer sitemap links) so
+// the two never drift out of sync. Two entries are real page navigations
+// (Home, Characters); the rest are in-page anchors on the home page.
+/** @type {NavLink[]} */
+export const navLinks = [
+    { key: "home", label: "Home", path: "/", anchor: "home" },
+    { key: "story", label: "The Story", path: "/", anchor: "story" },
+    { key: "characters", label: "Characters", path: "/characters" },
+    { key: "trailer", label: "Media", path: "/", anchor: "trailer" },
+];

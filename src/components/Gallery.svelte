@@ -9,9 +9,14 @@
 </script>
 
 <section class="gallery">
-    <header class="section-head">
-        <p class="section-eyebrow">Tape 04</p>
-        <h2 class="section-title">Screenshots</h2>
+    <header class="section-head section-head-row">
+        <div class="section-head-text">
+            <p class="section-eyebrow">Tape 04</p>
+            <h2 class="section-title">Screenshots</h2>
+        </div>
+        <p class="section-aside" aria-hidden="true">
+            A few moments from the journey. More to discover in game.
+        </p>
     </header>
 
     <div class="grid">
@@ -72,9 +77,15 @@
 
     .section-head {
         margin-bottom: 2rem;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
+    }
+
+    /* Unlike the other sections, .gallery has no top padding, so its header
+       sits flush at the section's own top edge. The shared top: -1rem note
+       offset (app.css) pokes far enough above that to get clipped by the
+       fixed navbar while this section is scrolling into view — revert to
+       the original offset here only. */
+    .gallery .section-head-row > .section-aside {
+        top: 0.25rem;
     }
 
     .grid {

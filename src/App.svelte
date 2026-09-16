@@ -327,7 +327,7 @@
         <Trailer />
         <Gallery onPreload={preloadScreenshot} onOpen={openLightbox} />
     {/if}
-    <Footer />
+    <Footer {route} onNavigate={navigate} />
 </div>
 
 <!-- Welcome modal + lightbox + dossier render outside .site-container (independently) -->

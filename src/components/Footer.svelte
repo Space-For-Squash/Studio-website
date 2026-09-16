@@ -1,5 +1,26 @@
 <script lang="ts">
-    import { socials, studioLogos } from "../content";
+    import { tick } from "svelte";
+    import { socials, studioLogos, navLinks } from "../content";
+
+    // route/onNavigate mirror NavigationBar's — the footer sitemap links
+    // reuse the same navigate-or-scroll behaviour, just without the
+    // scroll-spy active state (nothing here needs to highlight).
+    export let route: "home" | "characters" = "home";
+    export let onNavigate: (path: string) => void = () => {};
+
+    function handleNavClick(event: MouseEvent, link: (typeof navLinks)[number]) {
+        event.preventDefault();
+        if (link.path === "/characters") {
+            onNavigate("/characters");
+            return;
+        }
+        if (route !== "home") {
+            onNavigate("/");
+            tick().then(() => document.getElementById(link.anchor!)?.scrollIntoView());
+            return;
+        }
+        document.getElementById(link.anchor!)?.scrollIntoView();
+    }
 </script>
 
 <footer class="footer">
@@ -23,6 +44,18 @@
             </a>
         {/each}
     </div>
+
+    <nav class="footer-links" aria-label="Footer navigation">
+        {#each navLinks as link (link.key)}
+            <a
+                href={link.path === "/characters" ? "/characters" : `#${link.anchor}`}
+                class="footer-link"
+                on:click={(e) => handleNavClick(e, link)}
+            >
+                {link.label}
+            </a>
+        {/each}
+    </nav>
 
     <div class="content-rating">
         <p><strong>RATING:</strong> Rate E. For Everyone</p>
@@ -48,6 +81,8 @@
     <div class="copyright">
         <p>© 2026 Space for Squash. All rights reserved.</p>
     </div>
+
+    <p class="footer-tagline">Same Tapes. New Stories.</p>
 </footer>
 
 <style>
@@ -82,6 +117,26 @@
         width: 20px;
         height: 20px;
         fill: currentColor;
+    }
+
+    .footer-links {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.4rem 1.5rem;
+    }
+
+    .footer-link {
+        font-family: var(--font-mono);
+        font-size: 0.85rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--fg);
+        text-decoration: none;
+    }
+
+    .footer-link:hover {
+        color: var(--accent);
     }
 
     /* Sunken status readout chip. */
@@ -139,6 +194,16 @@
     }
 
     .copyright p {
+        margin: 0;
+    }
+
+    .footer-tagline {
+        font-family: var(--font-mono);
+        font-size: 0.85rem;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--fg);
+        opacity: 0.6;
         margin: 0;
     }
 </style>

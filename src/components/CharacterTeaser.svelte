@@ -17,9 +17,8 @@
             <p class="section-eyebrow">Tape 02</p>
             <h2 class="section-title">Meet the Characters</h2>
         </div>
-        <p class="hand-note" style="--hand-rotate: -2deg" aria-hidden="true">
-            Same Tapes
-            New Stories.
+        <p class="section-aside" aria-hidden="true">
+            Locals, regulars, weirdos, friends. Everyone has a story.
         </p>
     </header>
 

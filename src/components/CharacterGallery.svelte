@@ -10,9 +10,19 @@
 </script>
 
 <section class="character-gallery">
-    <header class="section-head">
-        <p class="section-eyebrow">Tape 02</p>
-        <h2 class="section-title">Meet the Characters</h2>
+    <header class="section-head section-head-row">
+        <div class="section-head-text">
+            <p class="section-eyebrow">Tape 02</p>
+            <h2 class="section-title">Meet the Characters</h2>
+            <p class="section-lede">
+                The people of Seasyde Town make this place what it is. Get to
+                know the characters, explore their stories, and see how they
+                all connect along the way.
+            </p>
+        </div>
+        <p class="section-aside" aria-hidden="true">
+            Locals, regulars, weirdos, friends. Everyone has a story.
+        </p>
     </header>
 
     <div class="character-grid">
@@ -43,18 +53,18 @@
             <article class="character-card character-card-locked" aria-hidden="true">
                 <div class="character-locked-inner">
                     <div class="tape-stack">
-                        <span class="tape-case" style="--tape-rotate: -5deg; --tape-offset: 0px;"
-                            >New Friends</span
-                        >
-                        <span class="tape-case" style="--tape-rotate: 3deg; --tape-offset: 36px;"
-                            >Old Tapes</span
-                        >
-                        <span class="tape-case" style="--tape-rotate: -2deg; --tape-offset: 72px;"
-                            >Bigger Stories</span
-                        >
-                        <span class="tape-case" style="--tape-rotate: 4deg; --tape-offset: 108px;"
-                            >Seasyde Town</span
-                        >
+                        <span class="tape-case" style="--tape-rotate: -5deg; --tape-offset: 0px;">
+                            <span class="tape-case-label">New Friends</span>
+                        </span>
+                        <span class="tape-case" style="--tape-rotate: 3deg; --tape-offset: 34px;">
+                            <span class="tape-case-label">Old Tapes</span>
+                        </span>
+                        <span class="tape-case" style="--tape-rotate: -3deg; --tape-offset: 68px;">
+                            <span class="tape-case-label">Bigger Stories</span>
+                        </span>
+                        <span class="tape-case" style="--tape-rotate: 4deg; --tape-offset: 102px;">
+                            <span class="tape-case-label">Seasyde Town</span>
+                        </span>
                     </div>
                     <p class="character-locked-label">More characters coming soon…</p>
                     <p class="hand-note" style="--hand-rotate: -2deg">People make places. ☺</p>
@@ -73,10 +83,15 @@
 
     .section-head {
         margin-bottom: 3rem;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        text-align: center;
+    }
+
+    .section-lede {
+        font-family: var(--font-body);
+        font-size: 1.05rem;
+        line-height: 1.6;
+        color: var(--fg);
+        max-width: 52ch;
+        margin: 1rem 0 0;
     }
 
     .character-grid {
@@ -173,13 +188,28 @@
         padding: 2rem;
     }
 
-    /* A small messy pile of VHS spines — each .tape-case is a Win95 chip
-       rotated + offset so the stack reads as physically dropped there. */
+    /* A small messy pile of VHS shells, drawn entirely in CSS (no source
+       art yet — this stands in for a proper illustration). Each .tape-case
+       is a dark plastic case with a raised guide-rail near the top edge and
+       a paper spine label, rotated + offset so the stack reads as physically
+       dropped there rather than a row of UI chips. */
     .tape-stack {
         position: relative;
-        height: 180px;
+        height: 190px;
         margin: 0 auto 1.5rem;
         width: min(200px, 60vw);
+    }
+
+    /* Contact shadow the pile rests on. */
+    .tape-stack::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        bottom: -4px;
+        width: 78%;
+        height: 14px;
+        background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.35), transparent 70%);
+        transform: translateX(-50%);
     }
 
     .tape-case {
@@ -188,17 +218,51 @@
         top: var(--tape-offset, 0px);
         transform: translateX(-50%) rotate(var(--tape-rotate, 0deg));
         width: 100%;
-        padding: 0.5rem 0.75rem;
-        background: var(--win-face);
+        height: 44px;
+        border-radius: 2px;
+        background: linear-gradient(180deg, #3a352d 0%, #211d18 85%, #17140f 100%);
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.08),
+            inset 0 -2px 0 rgba(0, 0, 0, 0.4),
+            0 5px 8px rgba(0, 0, 0, 0.4);
+    }
+
+    /* A couple of shells in a different plastic shade so the pile reads as
+       assorted tapes, not four copies of the same case. */
+    .tape-case:nth-child(2) {
+        background: linear-gradient(180deg, #463225 0%, #2a1d14 85%, #1c130d 100%);
+    }
+
+    .tape-case:nth-child(3) {
+        background: linear-gradient(180deg, #33342c 0%, #1c1d17 85%, #131410 100%);
+    }
+
+    /* The raised guide rail real VHS shells have running the width of the
+       spine near the top edge. */
+    .tape-case::before {
+        content: "";
+        position: absolute;
+        top: 5px;
+        left: 6px;
+        right: 6px;
+        height: 2px;
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 1px;
+    }
+
+    .tape-case-label {
+        position: absolute;
+        inset: 11px 8px 7px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--win-well);
         color: var(--win-face-text);
         font-family: var(--font-mono);
-        font-size: 0.8rem;
-        letter-spacing: 0.05em;
-        text-align: center;
-        box-shadow:
-            inset 1px 1px 0 var(--win-hi),
-            inset -1px -1px 0 var(--win-lo),
-            0 3px 0 rgba(0, 0, 0, 0.35);
+        font-size: 0.68rem;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2);
     }
 
     .character-locked-label {
@@ -210,7 +274,7 @@
 
     .character-locked-inner .hand-note {
         color: var(--win-shadow);
-        font-size: 1.15rem;
+        font-size: 1.75rem;
     }
 
     @media (max-width: 600px) {

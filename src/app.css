@@ -186,7 +186,7 @@ body {
     display: inline-block;
     font-family: var(--font-hand);
     font-weight: 700;
-    font-size: 1.4rem;
+    font-size: 2.2rem;
     line-height: 1.2;
     color: var(--fg);
     transform: rotate(var(--hand-rotate, -3deg));
@@ -219,11 +219,37 @@ body {
 .section-head-row > .hand-note {
     position: absolute;
     right: 0;
-    top: 0.25rem;
+    top: -1rem;
 }
 
 @media (max-width: 900px) {
     .section-head-row > .hand-note {
+        display: none;
+    }
+}
+
+/* A plain-typeset counterpart to .hand-note — sits in the same top-right
+   slot of a .section-head-row but reads as typed copy, not a scrawled aside
+   (the Characters page's "Locals, regulars, weirdos, friends." line). */
+.section-aside {
+    margin: 0;
+    max-width: 28ch;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--fg);
+    opacity: 0.85;
+    text-align: right;
+}
+
+.section-head-row > .section-aside {
+    position: absolute;
+    right: 0;
+    top: -1rem;
+}
+
+@media (max-width: 900px) {
+    .section-head-row > .section-aside {
         display: none;
     }
 }

@@ -1,21 +1,13 @@
 <script lang="ts">
     import { onMount, tick } from "svelte";
-    import { socials, platforms, studioLogos } from "../content";
+    import { socials, platforms, studioLogos, navLinks } from "../content";
 
-    // Two of these are real page navigations (Home, Characters); the rest
-    // are in-page anchors on the home page. There's no router library here
-    // — the parent (App.svelte) owns the two-route pushState logic.
+    // There's no router library here — the parent (App.svelte) owns the
+    // two-route pushState logic.
     export let route: "home" | "characters";
     export let onNavigate: (path: string) => void;
 
-    type NavLink = { key: string; label: string; path: string; anchor?: string };
-
-    const navLinks: NavLink[] = [
-        { key: "home", label: "Home", path: "/", anchor: "home" },
-        { key: "story", label: "The Story", path: "/", anchor: "story" },
-        { key: "characters", label: "Characters", path: "/characters" },
-        { key: "trailer", label: "Media", path: "/", anchor: "trailer" },
-    ];
+    type NavLink = (typeof navLinks)[number];
 
     // Which home-page anchor is currently in view — a lightweight scroll-spy
     // for the nav underline. Meaningless (and unused) while on /characters.
