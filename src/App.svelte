@@ -5,18 +5,44 @@
 
     // Site data (links, socials, media) lives in src/content.js;
     // section markup lives in src/components/.
-    import { heroPicture, screenshots } from "./content";
+    import { screenshots } from "./content";
     import Hero from "./components/Hero.svelte";
+    import NavigationBar from "./components/NavigationBar.svelte";
     import Synopsis from "./components/Synopsis.svelte";
+    import CharacterTeaser from "./components/CharacterTeaser.svelte";
+    import CharacterGallery from "./components/CharacterGallery.svelte";
     import Trailer from "./components/Trailer.svelte";
     import Gallery from "./components/Gallery.svelte";
     import Lightbox from "./components/Lightbox.svelte";
     import WelcomeModal from "./components/WelcomeModal.svelte";
+    import CharacterDossier from "./components/CharacterDossier.svelte";
     import Footer from "./components/Footer.svelte";
 
     let startBtn: HTMLButtonElement;
     let splashScreen: HTMLDivElement;
     let landingPage: HTMLDivElement;
+
+    // The Characters page's hero annotation swaps in for the homepage's
+    // default (Hero.svelte's leftNote prop default).
+    const charactersHeroLeftNote = "Good people.\nBetter stories.";
+
+    /* ---------- Routing ---------- */
+    // A two-route SPA (home + a dedicated Characters page) doesn't need a
+    // router library — just pathname → view state, a pushState helper, and a
+    // popstate listener for back/forward.
+    function pathToRoute(pathname: string): "home" | "characters" {
+        return pathname.replace(/\/$/, "") === "/characters" ? "characters" : "home";
+    }
+
+    let route: "home" | "characters" = pathToRoute(window.location.pathname);
+
+    function navigate(path: string) {
+        if (window.location.pathname !== path) {
+            history.pushState({}, "", path);
+        }
+        route = pathToRoute(path);
+        window.scrollTo({ top: 0 });
+    }
 
     /* ---------- Press Start hover droplet ---------- */
     // Track the cursor in button-local coordinates so the accent circle
@@ -65,6 +91,33 @@
     function closeWelcome() {
         if (!welcomeOpen) return;
         welcomeOpen = false;
+        document.body.style.overflow = "";
+        landingPage.inert = false;
+        lastFocused?.focus();
+    }
+
+    /* ---------- Character dossier ---------- */
+    let dossierOpen = false;
+    let dossierActiveId: string | null = null;
+
+    function openDossier(id: string) {
+        lastFocused = document.activeElement as HTMLElement | null;
+        dossierActiveId = id;
+        dossierOpen = true;
+        document.body.style.overflow = "hidden";
+        landingPage.inert = true;
+    }
+
+    // The homepage teaser's "View Profile" opens the dossier on the
+    // dedicated Characters page rather than in place.
+    function openCharacterProfile(id: string) {
+        if (route !== "characters") navigate("/characters");
+        openDossier(id);
+    }
+
+    function closeDossier() {
+        if (!dossierOpen) return;
+        dossierOpen = false;
         document.body.style.overflow = "";
         landingPage.inert = false;
         lastFocused?.focus();
@@ -144,6 +197,8 @@
         if (event.key === "Escape") {
             if (welcomeOpen) {
                 closeWelcome();
+            } else if (dossierOpen) {
+                closeDossier();
             } else if (lightboxIndex !== null) {
                 closeLightbox();
             }
@@ -159,11 +214,17 @@
         }
     }
 
+    function onPopState() {
+        route = pathToRoute(window.location.pathname);
+    }
+
     onMount(() => {
         window.addEventListener("keydown", onLightboxKeydown);
+        window.addEventListener("popstate", onPopState);
 
         return () => {
             window.removeEventListener("keydown", onLightboxKeydown);
+            window.removeEventListener("popstate", onPopState);
             // Tidy up in case the component unmounts while a modal is open.
             document.body.style.overflow = "";
             if (landingPage) landingPage.inert = false;
@@ -233,17 +294,7 @@
 </script>
 
 <svelte:head>
-    <!-- Preload the LCP image (hero AVIF) so it starts downloading before
-         the CSS/fonts parse. imagesrcset/imagesizes mirror the picture's
-         srcset so the right candidate is fetched for the viewport. -->
-    <link
-        rel="preload"
-        as="image"
-        type="image/avif"
-        imagesrcset={heroPicture.sources.avif}
-        imagesizes="100vw"
-        fetchpriority="high"
-    />
+    <title>{route === "characters" ? "Characters — Space for Squash" : "Space for Squash"}</title>
 </svelte:head>
 
 <div id="splash-screen" bind:this={splashScreen}>
@@ -262,16 +313,32 @@
 </div>
 
 <div class="site-container" bind:this={landingPage}>
-    <Hero />
-    <Synopsis onOpenStore={openWelcome} />
-    <Trailer />
-    <Gallery onPreload={preloadScreenshot} onOpen={openLightbox} />
+    <NavigationBar {route} onNavigate={navigate} />
+    {#if route === "characters"}
+        <Hero leftNote={charactersHeroLeftNote} />
+    {:else}
+        <Hero />
+    {/if}
+    {#if route === "characters"}
+        <CharacterGallery onOpenDossier={openDossier} />
+    {:else}
+        <Synopsis onOpenStore={openWelcome} />
+        <CharacterTeaser onOpenDossier={openCharacterProfile} onNavigate={navigate} />
+        <Trailer />
+        <Gallery onPreload={preloadScreenshot} onOpen={openLightbox} />
+    {/if}
     <Footer />
 </div>
 
-<!-- Welcome modal + lightbox render outside .site-container (independently) -->
+<!-- Welcome modal + lightbox + dossier render outside .site-container (independently) -->
 <WelcomeModal open={welcomeOpen} onClose={closeWelcome} />
 <Lightbox index={lightboxIndex} onClose={closeLightbox} onPrev={prevSlide} onNext={nextSlide} />
+<CharacterDossier
+    open={dossierOpen}
+    activeId={dossierActiveId}
+    onSelect={(id) => (dossierActiveId = id)}
+    onClose={closeDossier}
+/>
 
 <style>
     /* Splash screen + page chrome only. Section styles live in their own

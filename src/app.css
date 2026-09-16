@@ -27,6 +27,18 @@
     font-display: swap;
 }
 
+/* Caveat (SIL Open Font License 1.1, google.com/fonts/specimen/Caveat) — the
+   marker-scrawl annotations scattered around the designs ("Same Tapes. New
+   Stories.", arrows, etc.) aren't covered by the visual guide's 3-font
+   system, so this is the one deliberate addition to it. */
+@font-face {
+    font-family: "Caveat";
+    src: url("./assets/Website Assets/Fonts/Caveat-Bold.woff2") format("woff2");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
 :root {
     /* Website Visual Guide palette:
        cream background, red-orange accent, dark charcoal text. */
@@ -53,11 +65,13 @@
        --font-display: TAMPOOL, big headings / wordmarks.
        --font-sub: Impact, subheaders.
        --font-body: VCR_OSD_MONO, readable paragraphs + UI text.
-       --font-mono: VCR_OSD_MONO, small labels / terminal accents only. */
+       --font-mono: VCR_OSD_MONO, small labels / terminal accents only.
+       --font-hand: Caveat, margin-scrawled annotations only. */
     --font-display: "TAMPOOL", Impact, sans-serif;
     --font-sub: "Impact", sans-serif;
     --font-body: "VCR_OSD_MONO", ui-monospace, monospace;
     --font-mono: "VCR_OSD_MONO", ui-monospace, monospace;
+    --font-hand: "Caveat", cursive;
 
     /* Shared content measure — all sections stack to the same width so the
        page reads as one column with a consistent rhythm. */
@@ -161,6 +175,68 @@ body {
     line-height: 1.1;
     color: var(--fg);
     margin: 0.75rem 0 0;
+}
+
+/* ---------- Handwritten margin annotations ---------- */
+/* Small marker-scrawl asides scattered near section edges — the designs'
+   "Same Tapes. New Stories." etc. Rotated a few degrees so they read as
+   handwritten margin notes, not typeset copy. --hand-rotate lets a usage
+   tilt the other way for variety. */
+.hand-note {
+    display: inline-block;
+    font-family: var(--font-hand);
+    font-weight: 700;
+    font-size: 1.4rem;
+    line-height: 1.2;
+    color: var(--fg);
+    transform: rotate(var(--hand-rotate, -3deg));
+    white-space: pre-line;
+    text-align: left;
+}
+
+.hand-note.hand-note-accent {
+    color: var(--accent);
+}
+
+/* A .section-head variant with a .hand-note pinned to the row's top-right
+   corner (Synopsis, Trailer, the Characters teaser) instead of flowing
+   inline — keeps the centered eyebrow/title from being thrown off-center by
+   the note's width. Hidden below 900px where there's no room for it. */
+.section-head-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 2rem;
+    position: relative;
+}
+
+.section-head-text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.section-head-row > .hand-note {
+    position: absolute;
+    right: 0;
+    top: 0.25rem;
+}
+
+@media (max-width: 900px) {
+    .section-head-row > .hand-note {
+        display: none;
+    }
+}
+
+/* A short curved arrow, drawn as a stroked path, sat beside a .hand-note to
+   point at whatever it's annotating. */
+.hand-arrow {
+    width: 34px;
+    height: 22px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
 }
 
 /* ---------- CTA button (one button language everywhere) ---------- */

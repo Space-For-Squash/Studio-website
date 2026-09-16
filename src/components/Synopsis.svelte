@@ -6,10 +6,16 @@
     export let onOpenStore: () => void;
 </script>
 
-<section class="synopsis">
-    <header class="section-head">
-        <p class="section-eyebrow">Tape 01</p>
-        <h2 class="section-title">The Story</h2>
+<section class="synopsis" id="story">
+    <header class="section-head section-head-row">
+        <div class="section-head-text">
+            <p class="section-eyebrow">Tape 01</p>
+            <h2 class="section-title">The Story</h2>
+        </div>
+        <p class="hand-note" style="--hand-rotate: -2deg" aria-hidden="true">
+            Same Tapes
+            New Stories.
+        </p>
     </header>
 
     <div class="taglines">
@@ -63,13 +69,11 @@
         margin: 0 auto;
         padding: clamp(4rem, 8vw, 7rem) 1.5rem;
         text-align: center;
+        scroll-margin-top: 90px;
     }
 
     .section-head {
         margin-bottom: 2rem;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
     }
 
     .tagline-row {
@@ -169,14 +173,6 @@
         color: var(--fg);
         max-width: 62ch;
         margin: 0 auto;
-    }
-
-    .synopsis-ctas {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 1rem;
-        margin-top: 2.5rem;
     }
 
     @media (prefers-reduced-motion: reduce) {

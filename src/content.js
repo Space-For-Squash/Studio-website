@@ -7,13 +7,15 @@
 // untouched when copy or links change.
 // ---------------------------------------------------------------------------
 
-import heroPictureSource from "./assets/banner/Banner.png?w=640;960;1280;1600;1920;2560&format=avif;webp;jpg&as=picture";
+// Desktop banner (16:9 landscape) for wide viewports
+import heroPictureDesktopSource from "./assets/Website Assets/Banner/Banner.png?w=640;960;1280;1600;1920;2560&format=avif;webp;jpg&as=picture";
 
-// The hero background video is a plain Vite asset import (the imagetools
-// `?as=picture` query above is for images only) — Vite serves .mp4/.webm as
-// hashed URLs directly. WebM first in <video>, MP4 as the universal fallback.
-import heroVideoMp4 from "./assets/banner/game-main-menu-loop.mp4";
-import heroVideoWebm from "./assets/banner/game-main-menu-loop.webm";
+// Mobile banner (9:16 portrait) for narrow viewports. This file is an SVG
+// wrapping a single embedded raster image (not a native vector graphic), so
+// the imagetools resize/format pipeline (?as=picture) doesn't apply to it —
+// request it as a plain asset URL and render one <img>, same as the other
+// hand-authored SVGs (game icon, character art).
+import heroPictureMobileSrc from "./assets/Banner/Banner_Vertical.png.svg";
 
 // The welcome modal's long-form blurb — raw text sourced from the .md file
 // (the single source of truth; edit the file, not this code), parsed into
@@ -27,6 +29,13 @@ import gameIcon from "./assets/Game Icon/Transparent.svg";
 /** @type {string} */
 export const gameIconSource = gameIcon;
 
+// Character artwork — round portraits for cards/nav, full-body art for the
+// dossier popup.
+import annePortrait from "./assets/Characters/Anne_Portrait.svg";
+import anneFullBody from "./assets/Characters/Anne_Full_Body.svg";
+import frankPortrait from "./assets/Characters/Frank_Portrait.svg";
+import frankFullBody from "./assets/Characters/Frank_FullBody.svg";
+
 /** @typedef {{
  *   sources: Record<string, string>,
  *   img: { src: string, w: number, h: number }
@@ -34,34 +43,17 @@ export const gameIconSource = gameIcon;
  */
 
 /**
- * Hero banner picture (resized to many widths/formats at build time by
- * vite-imagetools + sharp). Also used as the <video> poster + reduced-motion
- * fallback, so the static hero stays intact.
+ * Hero banner picture for desktop (16:9 landscape).
  * @type {PictureSet}
  */
-export const heroPicture = heroPictureSource;
+export const heroPictureDesktop = heroPictureDesktopSource;
 
 /**
- * Hero banner background video — a 2s seamless loop (audio stripped,
- * web-optimized) that plays behind the hero content. `webm` (VP9, smaller)
- * first, `mp4` (H.264) as fallback.
- * @type {{ mp4: string, webm: string }}
+ * Hero banner image for mobile (9:16 portrait) — a plain asset URL (see the
+ * import comment above for why this one skips the picture pipeline).
+ * @type {string}
  */
-export const heroVideo = {
-    mp4: heroVideoMp4,
-    webm: heroVideoWebm,
-};
-
-/**
- * Which hero banner to show. Flip this single value to swap the banner
- * without touching any component code:
- *   - "video" (default): the 2s looping background clip, with the static
- *     picture as poster + fallback (reduced-motion users still get the
- *     image).
- *   - "image": the static picture only — no video is loaded at all.
- * @type {"video" | "image"}
- */
-export const heroBannerMode = "video";
+export const heroPictureMobile = heroPictureMobileSrc;
 
 // Store platforms — add more entries here as the game launches on them.
 // `icon` is SVG inner markup rendered inside a 24×24 outline icon.
@@ -88,6 +80,60 @@ export const socials = [
         url: "http://tiktok.com/@space.for.squash",
         svg: `<path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.82.57-1.31 1.56-1.3 2.56.01.81.38 1.61.99 2.14.77.67 1.86.89 2.82.63.95-.24 1.76-.97 2.08-1.9.13-.41.17-.85.16-1.28.01-4.27.01-8.54.01-12.81z"/>`
     },
+];
+
+/** @typedef {{
+ *   id: string,
+ *   name?: string,
+ *   tagline?: string,
+ *   portrait?: string,
+ *   fullBody?: string,
+ *   cardDescription?: string,
+ *   fullName?: string,
+ *   age?: string,
+ *   occupation?: string,
+ *   loves?: string,
+ *   hates?: string,
+ *   quote?: string,
+ *   bio?: string,
+ *   locked?: boolean
+ * }} Character */
+
+// Cast roster for "Meet the Characters" + the character dossier popup.
+// Locked entries render as "???" placeholders (more characters coming soon).
+// Frank's dossier-only fields (age/occupation/loves/hates/quote) aren't
+// nailed down yet — leave them unset rather than inventing lore; the dossier
+// simply omits a field it doesn't have.
+/** @type {Character[]} */
+export const characters = [
+    {
+        id: "anne",
+        name: "Anne",
+        tagline: "Music. Tapes. Possibilities.",
+        portrait: annePortrait,
+        fullBody: anneFullBody,
+        cardDescription:
+            "Anne is new in town, but she already feels at home. Curious, creative, and always looking for the next great find.",
+        fullName: "Anne Hayes",
+        age: "19",
+        occupation: "Student / Part-time at the shop",
+        loves: "Music, tapes, sketching, late night talks",
+        hates: "Small towns, being underestimated",
+        quote: "There's more to this town than people think.",
+        bio: "Anne is new in Seasyde Town, but she already feels like she belongs. With a notebook always close and a tape in her bag, she's searching for inspiration, connection, and whatever comes next.",
+    },
+    {
+        id: "frank",
+        name: "Frank",
+        tagline: "Tapes. People. Good company.",
+        portrait: frankPortrait,
+        fullBody: frankFullBody,
+        cardDescription:
+            "Uncle Frank's more than a shopkeeper — he's the heart of the store. Where is he now? Maybe the tapes hold the answer.",
+        bio: "Frank is the owner of the video store who has gone missing. His mysterious disappearance sets the story in motion — and everyone in Seasyde Town seems to have their own theory about where he went.",
+    },
+    { id: "locked-1", locked: true },
+    { id: "locked-2", locked: true },
 ];
 
 /** @typedef {{

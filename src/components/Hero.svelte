@@ -1,74 +1,111 @@
 <script lang="ts">
     import { onMount } from "svelte";
-    import { heroBannerMode, heroPicture, heroVideo, platforms } from "../content";
+    import { heroPictureDesktop, heroPictureMobile, platforms } from "../content";
 
-    // Looping background video by default; users who prefer reduced motion
-    // (or browsers that can't play the video) get the static picture instead.
-    // Client-only app, so matchMedia is safe to query synchronously — this
-    // prevents reduced-motion users from ever mounting the <video> (and thus
-    // never wasting a download on a clip they won't see).
+    // Margin-scrawled annotations over the banner — copy differs per page
+    // (App.svelte passes the Characters-page variant when route changes).
+    export let leftNote = "Some places\nstay with you.";
+    export let rightNote = "Tapes.\nPeople.\nA slower\nkind of life.";
+
+    // Image-only banner (no video). Use desktop or mobile version based on viewport.
     const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     let reducedMotion = reducedMotionQuery.matches;
-    let videoFailed = false;
-
-    // content.js toggle: "video" plays the loop (with image fallbacks);
-    // "image" always renders the static picture and never loads the clip.
-    const useVideo = heroBannerMode === "video";
+    let isMobileViewport = window.matchMedia("(max-width: 768px)").matches;
 
     onMount(() => {
-        // Re-evaluate if the OS setting changes while the page is open.
-        const onChange = () => (reducedMotion = reducedMotionQuery.matches);
-        reducedMotionQuery.addEventListener("change", onChange);
-        return () => reducedMotionQuery.removeEventListener("change", onChange);
+        // Re-evaluate if the OS setting or viewport changes while the page is open.
+        const onChangeMotion = () => (reducedMotion = reducedMotionQuery.matches);
+        reducedMotionQuery.addEventListener("change", onChangeMotion);
+        
+        const onChangeViewport = () => {
+            isMobileViewport = window.matchMedia("(max-width: 768px)").matches;
+        };
+        window.matchMedia("(max-width: 768px)").addEventListener("change", onChangeViewport);
+        
+        return () => {
+            reducedMotionQuery.removeEventListener("change", onChangeMotion);
+            window.matchMedia("(max-width: 768px)").removeEventListener("change", onChangeViewport);
+        };
     });
+
+    // Reactive: determine which banner to use based on viewport
+    $: isMobile = isMobileViewport;
 </script>
 
-<header class="hero">
-    {#if !useVideo || reducedMotion || videoFailed}
-        <picture class="hero-bg" aria-hidden="true">
-            <source
-                type="image/avif"
-                srcset={heroPicture.sources.avif}
-                sizes="100vw"
-            />
-            <source
-                type="image/webp"
-                srcset={heroPicture.sources.webp}
-                sizes="100vw"
-            />
-            <source
-                type="image/jpeg"
-                srcset={heroPicture.sources.jpg}
-                sizes="100vw"
-            />
+<svelte:head>
+    {#if !isMobile}
+        <!-- Preload the LCP image (hero AVIF) so it starts downloading before
+             the CSS/fonts parse. imagesrcset/imagesizes mirror the picture's
+             srcset so the right candidate is fetched for the viewport. The
+             mobile banner is a single plain asset (see content.js), so it's
+             preloaded directly via its <img src> instead. -->
+        <link
+            rel="preload"
+            as="image"
+            type="image/avif"
+            imagesrcset={heroPictureDesktop.sources.avif}
+            imagesizes="100vw"
+            fetchpriority="high"
+        />
+    {/if}
+</svelte:head>
+
+<header class="hero" id="home">
+    <!-- Static hero image background (no video) - responsive to viewport -->
+    <picture class="hero-bg" aria-hidden="true">
+        {#if isMobile}
+            <!-- Mobile portrait banner: a single plain asset (an SVG
+                 wrapping one embedded raster image, not a resizable
+                 vector — see the import comment in content.js), so there's
+                 no picture pipeline / multiple <source> formats for it. -->
             <img
-                src={heroPicture.img.src}
-                alt=""
+                src={heroPictureMobile}
+                alt="VIDEO.8 game banner"
                 class="hero-bg-img"
                 fetchpriority="high"
                 decoding="async"
             />
-        </picture>
-    {:else}
-        <!-- 2s seamless loop, audio stripped (WebM first, MP4 fallback).
-             `poster` shows the same hero image the <picture> above renders,
-             so the first paint is identical. `preload="auto"` lets the clip
-             buffer while the Press Start splash is still up. -->
-        <video
-            class="hero-bg hero-bg-video"
-            autoplay
-            muted
-            loop
-            playsinline
-            preload="auto"
-            poster={heroPicture.img.src}
-            aria-hidden="true"
-            on:error={() => (videoFailed = true)}
-        >
-            <source src={heroVideo.webm} type="video/webm" />
-            <source src={heroVideo.mp4} type="video/mp4" />
-        </video>
-    {/if}
+        {:else}
+            <!-- Desktop landscape banner -->
+            <source
+                type="image/avif"
+                srcset={heroPictureDesktop.sources.avif}
+                sizes="100vw"
+            />
+            <source
+                type="image/webp"
+                srcset={heroPictureDesktop.sources.webp}
+                sizes="100vw"
+            />
+            <source
+                type="image/jpeg"
+                srcset={heroPictureDesktop.sources.jpg}
+                sizes="100vw"
+            />
+            <img
+                src={heroPictureDesktop.img.src}
+                alt="VIDEO.8 game banner"
+                class="hero-bg-img"
+                fetchpriority="high"
+                decoding="async"
+            />
+        {/if}
+    </picture>
+
+    <p class="hero-note hero-note-left hand-note" style="--hand-rotate: -4deg" aria-hidden="true">
+        {leftNote}
+        <svg class="hand-arrow" viewBox="0 0 34 22" aria-hidden="true">
+            <path d="M2 4c6 2 14 4 20 10" />
+            <path d="M14 15l8-1-1 8" />
+        </svg>
+    </p>
+    <p class="hero-note hero-note-right hand-note" style="--hand-rotate: 3deg" aria-hidden="true">
+        {rightNote}
+        <svg class="hand-arrow" viewBox="0 0 34 22" aria-hidden="true">
+            <path d="M32 4c-6 2-14 4-20 10" />
+            <path d="M20 15l-8-1 1 8" />
+        </svg>
+    </p>
 
     <div class="hero-content">
         <!-- Visually hidden page title: the wordmark text is no longer shown,
@@ -132,8 +169,7 @@
         margin: 0;
     }
 
-    .hero-bg img,
-    .hero-bg-video {
+    .hero-bg img {
         width: 100%;
         height: 100%;
         object-fit: cover;
@@ -151,7 +187,7 @@
         display: flex;
         flex-direction: column;
         align-items: center;
-        justify-content: space-between;
+        justify-content: center;
         gap: 2rem;
         padding: 2rem 1.5rem;
         box-sizing: border-box;
@@ -167,142 +203,45 @@
         margin: 0;
     }
 
-    /* Raised plastic panel behind the badge + Steam button so the light
-       button reads clearly against the bright banner. */
-    .hero-bottom {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 1.25rem;
-        padding: 1.5rem 3.5rem 1.75rem;
-        background: var(--win-well);
-        box-shadow:
-            inset 1px 1px 0 var(--win-hi),
-            inset -1px -1px 0 var(--win-shadow),
-            0 10px 0 -4px rgba(0, 0, 0, 0.55);
+    /* Margin-scrawled asides over the banner photo — cream ink with a dark
+       soft shadow so they read against any part of the busy photograph. */
+    .hero-note {
+        position: absolute;
+        z-index: 41;
+        top: clamp(84px, 12vh, 130px);
+        margin: 0;
+        color: var(--bg);
+        text-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+        font-size: clamp(1.15rem, 2vw, 1.6rem);
     }
 
-    @media (max-width: 560px) {
-        .hero-bottom {
-            padding: 1.25rem 1.75rem 1.5rem;
+    .hero-note-left {
+        left: clamp(1rem, 4vw, 3rem);
+    }
+
+    .hero-note-right {
+        right: clamp(1rem, 4vw, 3rem);
+        text-align: right;
+    }
+
+    .hero-note .hand-arrow {
+        display: block;
+        margin-top: 0.25rem;
+    }
+
+    .hero-note-right .hand-arrow {
+        margin-left: auto;
+    }
+
+    @media (max-width: 768px) {
+        .hero-note-right {
+            display: none;
+        }
+
+        .hero-note-left {
+            top: clamp(72px, 10vh, 96px);
+            font-size: 1.1rem;
         }
     }
 
-    /* Sunken status chip — a Win95 status-bar readout. */
-    .status-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.5rem;
-        padding: 0.3rem 1rem;
-        background: var(--bg);
-        color: var(--accent-bright);
-        font-family: var(--font-display);
-        font-weight: 700;
-        font-size: 0.8rem;
-        text-transform: uppercase;
-        letter-spacing: 0.25em;
-        box-shadow:
-            inset 1px 1px 0 var(--win-shadow),
-            inset -1px -1px 0 var(--win-hi);
-    }
-
-    .badge-dot {
-        width: 7px;
-        height: 7px;
-        background: var(--accent-bright);
-        animation: pulse-dot 1.5s ease-in-out infinite;
-    }
-
-    @keyframes pulse-dot {
-        0%,
-        100% {
-            opacity: 1;
-        }
-        50% {
-            opacity: 0.3;
-        }
-    }
-
-    .store-row {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 0.75rem;
-        padding-bottom: 0.5rem;
-    }
-
-    /* Same raised Win95 CTA language as .cta-btn (src/app.css) — the hero
-       Steam button is the page's primary action. */
-    .store-btn {
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-        padding: 0.5rem 1.1rem;
-        background: var(--win-face);
-        color: var(--win-face-text);
-        text-decoration: none;
-        cursor: pointer;
-        box-shadow:
-            inset 2px 2px 0 var(--win-hi),
-            inset -2px -2px 0 var(--win-lo),
-            0 3px 0 rgba(0, 0, 0, 0.45);
-        transition:
-            filter 0.15s ease,
-            box-shadow 0.15s ease,
-            transform 0.15s ease;
-    }
-
-    .store-btn:hover {
-        filter: brightness(1.06);
-    }
-
-    .store-btn:active {
-        /* The intro timeline leaves an inline transform on these buttons, so
-           the lift is unreliable here — the bevel inversion + dim carry the
-           pressed feel. */
-        filter: brightness(0.95);
-        box-shadow:
-            inset -2px -2px 0 var(--win-hi),
-            inset 2px 2px 0 var(--win-lo),
-            0 1px 0 rgba(0, 0, 0, 0.45);
-    }
-
-    .store-btn:focus-visible {
-        outline: 1px dotted var(--cream);
-        outline-offset: 3px;
-    }
-
-    .store-icon {
-        width: 24px;
-        height: 24px;
-        color: var(--win-face-text);
-        opacity: 0.8;
-    }
-
-    .store-text {
-        display: flex;
-        flex-direction: column;
-        text-align: left;
-        line-height: 1.2;
-    }
-
-    .store-sub {
-        font-family: var(--font-display);
-        font-size: 0.6rem;
-        text-transform: uppercase;
-        letter-spacing: 0.15em;
-        color: rgba(36, 23, 8, 0.65);
-    }
-
-    .store-label {
-        font-family: var(--font-mono);
-        font-size: 1.2rem;
-        color: var(--win-face-text);
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        .badge-dot {
-            animation: none;
-        }
-    }
 </style>

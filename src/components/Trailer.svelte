@@ -3,9 +3,15 @@
 </script>
 
 <section class="trailer-section" id="trailer">
-    <header class="section-head">
-        <p class="section-eyebrow">Tape 02</p>
-        <h2 class="section-title">The Trailer</h2>
+    <header class="section-head section-head-row">
+        <div class="section-head-text">
+            <p class="section-eyebrow">Tape 03</p>
+            <h2 class="section-title">The Trailer</h2>
+        </div>
+        <p class="hand-note" style="--hand-rotate: 2deg" aria-hidden="true">
+            A small town.
+            A bigger story.
+        </p>
     </header>
 
     <div class="video-bezel">
@@ -32,13 +38,11 @@
         max-width: var(--section-max);
         margin: 0 auto;
         padding: 0 1.5rem clamp(4rem, 8vw, 7rem);
+        scroll-margin-top: 90px;
     }
 
     .section-head {
         margin-bottom: 2rem;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
     }
 
     /* A plastic CRT casing: raised beveled frame around a sunken screen

@@ -10,7 +10,7 @@
 
 <section class="gallery">
     <header class="section-head">
-        <p class="section-eyebrow">Tape 03</p>
+        <p class="section-eyebrow">Tape 04</p>
         <h2 class="section-title">Screenshots</h2>
     </header>
 
