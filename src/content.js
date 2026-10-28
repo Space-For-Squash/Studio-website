@@ -36,6 +36,24 @@ import anneFullBody from "./assets/Characters/Anne_Full_Body.svg";
 import frankPortrait from "./assets/Characters/Frank_Portrait.svg";
 import frankFullBody from "./assets/Characters/Frank_FullBody.svg";
 
+// Real placeholder photos filling the margin (see Synopsis.svelte /
+// CharacterGallery.svelte) while the game's own art isn't ready yet. Three
+// of the four already have a polaroid-style border shot into the photo
+// itself, so they're rendered as-is (MarginPhoto.svelte), not re-wrapped in
+// a second synthetic frame. Sized down from source (2-4MB) since these only
+// ever render at a few hundred px wide.
+import marginOceanPerson from "./assets/Margin images/andrea-riondino-6qXjfc8ZfhI-unsplash.jpg?w=260;520&format=avif;webp;jpg&as=picture";
+import marginChurch from "./assets/Margin images/rochelle-lee-mSbDqMbHDCk-unsplash.jpg?w=260;520&format=avif;webp;jpg&as=picture";
+import marginFlowers from "./assets/Margin images/rochelle-lee-CED0jZJRAuo-unsplash.jpg?w=260;520&format=avif;webp;jpg&as=picture";
+import marginVhsTape from "./assets/Margin images/bruno-guerrero-BVkpwSq_MGE-unsplash.jpg?w=220;440&format=avif;webp;jpg&as=picture";
+
+export const marginImages = {
+    oceanPerson: marginOceanPerson,
+    church: marginChurch,
+    flowers: marginFlowers,
+    vhsTape: marginVhsTape,
+};
+
 /** @typedef {{
  *   sources: Record<string, string>,
  *   img: { src: string, w: number, h: number }
@@ -205,7 +223,7 @@ const globImages = import.meta.glob("/src/assets/screenshots/*.png", {
     query: "?w=480;800;1200;1920&format=avif;webp;jpg&as=picture",
 });
 
-const globLogos = import.meta.glob("/src/assets/Studio Logo/*.svg", {
+const globLogos = import.meta.glob("/src/assets/Studio Logo/*.png", {
     eager: true,
     import: "default",
 });

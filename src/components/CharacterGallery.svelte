@@ -1,5 +1,6 @@
 <script lang="ts">
-    import { characters } from "../content";
+    import { characters, marginImages } from "../content";
+    import MarginPhoto from "./MarginPhoto.svelte";
 
     // Fired when a "View Profile" button is pressed — the parent opens the
     // CharacterDossier modal for that character.
@@ -10,75 +11,104 @@
 </script>
 
 <section class="character-gallery">
-    <header class="section-head section-head-row">
-        <div class="section-head-text">
-            <p class="section-eyebrow">Tape 02</p>
-            <h2 class="section-title">Meet the Characters</h2>
-            <p class="section-lede">
-                The people of Seasyde Town make this place what it is. Get to
-                know the characters, explore their stories, and see how they
-                all connect along the way.
+    <!-- .character-gallery-inner holds everything that stays centered at the
+         shared --section-max measure. The polaroid sidebar below is a
+         sibling, not a participant in that column's width, so the header
+         and grid never resize or reflow to make room for it. -->
+    <div class="character-gallery-inner">
+        <header class="section-head section-head-row">
+            <div class="section-head-text">
+                <p class="section-eyebrow">Tape 02</p>
+                <h2 class="section-title">Meet the Characters</h2>
+                <p class="section-lede">
+                    The people of Seasyde Town make this place what it is. Get to
+                    know the characters, explore their stories, and see how they
+                    all connect along the way.
+                </p>
+            </div>
+            <p class="section-aside" aria-hidden="true">
+                Locals, regulars, weirdos, friends. Everyone has a story.
             </p>
-        </div>
-        <p class="section-aside" aria-hidden="true">
-            Locals, regulars, weirdos, friends. Everyone has a story.
-        </p>
-    </header>
+        </header>
 
-    <div class="character-grid">
-        {#each revealed as character (character.id)}
-            <article class="character-card">
-                <div class="character-portrait-container">
-                    <img
-                        src={character.portrait}
-                        alt={character.name}
-                        class="character-portrait"
-                    />
-                </div>
-                <div class="character-info">
-                    <h3 class="character-name">{character.name}</h3>
-                    <p class="character-tagline">{character.tagline}</p>
-                    <p class="character-description">{character.cardDescription}</p>
-                    <button
-                        class="cta-btn character-view-btn"
-                        on:click={() => onOpenDossier(character.id)}
-                    >
-                        View Profile ▶
-                    </button>
-                </div>
-            </article>
-        {/each}
-
-        {#if hasLocked}
-            <article class="character-card character-card-locked" aria-hidden="true">
-                <div class="character-locked-inner">
-                    <div class="tape-stack">
-                        <span class="tape-case" style="--tape-rotate: -5deg; --tape-offset: 0px;">
-                            <span class="tape-case-label">New Friends</span>
-                        </span>
-                        <span class="tape-case" style="--tape-rotate: 3deg; --tape-offset: 34px;">
-                            <span class="tape-case-label">Old Tapes</span>
-                        </span>
-                        <span class="tape-case" style="--tape-rotate: -3deg; --tape-offset: 68px;">
-                            <span class="tape-case-label">Bigger Stories</span>
-                        </span>
-                        <span class="tape-case" style="--tape-rotate: 4deg; --tape-offset: 102px;">
-                            <span class="tape-case-label">Seasyde Town</span>
-                        </span>
+        <div class="character-grid">
+            {#each revealed as character (character.id)}
+                <article class="character-card">
+                    <div class="character-portrait-container">
+                        <img
+                            src={character.portrait}
+                            alt={character.name}
+                            class="character-portrait"
+                        />
                     </div>
-                    <p class="character-locked-label">More characters coming soon…</p>
-                    <p class="hand-note" style="--hand-rotate: -2deg">People make places. ☺</p>
-                </div>
-            </article>
-        {/if}
+                    <div class="character-info">
+                        <h3 class="character-name">{character.name}</h3>
+                        <p class="character-tagline">{character.tagline}</p>
+                        <p class="character-description">{character.cardDescription}</p>
+                        <button
+                            class="cta-btn character-view-btn"
+                            on:click={() => onOpenDossier(character.id)}
+                        >
+                            View Profile ▶
+                        </button>
+                    </div>
+                </article>
+            {/each}
+
+            {#if hasLocked}
+                <article class="character-card character-card-locked" aria-hidden="true">
+                    <div class="character-locked-inner">
+                        <div class="tape-stack">
+                            <span class="tape-case" style="--tape-rotate: -5deg; --tape-offset: 0px;">
+                                <span class="tape-case-label">New Friends</span>
+                            </span>
+                            <span class="tape-case" style="--tape-rotate: 3deg; --tape-offset: 34px;">
+                                <span class="tape-case-label">Old Tapes</span>
+                            </span>
+                            <span class="tape-case" style="--tape-rotate: -3deg; --tape-offset: 68px;">
+                                <span class="tape-case-label">Bigger Stories</span>
+                            </span>
+                            <span class="tape-case" style="--tape-rotate: 4deg; --tape-offset: 102px;">
+                                <span class="tape-case-label">Seasyde Town</span>
+                            </span>
+                        </div>
+                        <p class="character-locked-label">More characters coming soon…</p>
+                        <p class="hand-note" style="--hand-rotate: -2deg">People make places. ☺</p>
+                    </div>
+                </article>
+            {/if}
+        </div>
     </div>
+
+    <!-- Decorative photos filling both margins. The right side also carries
+         the two hand-notes the design pins around them — orphaned without a
+         photo to anchor to, so this only renders now that MarginPhoto
+         exists. Both sit in the true margin outside --section-max (see
+         .character-gallery-aside below); the grid above never resizes to
+         make room for either. -->
+    <aside class="character-gallery-aside character-gallery-aside-left" aria-hidden="true">
+        <MarginPhoto picture={marginImages.oceanPerson} rotate="-3deg" width="var(--margin-photo-size)" />
+        <MarginPhoto picture={marginImages.church} rotate="2deg" width="var(--margin-photo-size)" />
+    </aside>
+    <aside class="character-gallery-aside character-gallery-aside-right" aria-hidden="true">
+        <p class="hand-note" style="--hand-rotate: -2deg">Same Tapes
+New Stories.</p>
+        <MarginPhoto picture={marginImages.flowers} rotate="-2deg" width="var(--margin-photo-size)" />
+        <MarginPhoto picture={marginImages.vhsTape} rotate="3deg" width="var(--margin-photo-size)" />
+        <p class="hand-note" style="--hand-rotate: 2deg">Different People.
+Same Town.</p>
+    </aside>
 </section>
 
 <style>
     .character-gallery {
+        position: relative;
+        padding: clamp(4rem, 8vw, 7rem) 1.5rem;
+    }
+
+    .character-gallery-inner {
         max-width: var(--section-max);
         margin: 0 auto;
-        padding: clamp(4rem, 8vw, 7rem) 1.5rem;
     }
 
     .section-head {
@@ -275,6 +305,49 @@
     .character-locked-inner .hand-note {
         color: var(--win-shadow);
         font-size: 1.75rem;
+    }
+
+    /* Fills the true empty margin outside --section-max on BOTH sides, not
+       a gutter carved out of the grid — .character-gallery-inner above is
+       never resized to make room for either one. Sized off the shared
+       --margin-fill-size (app.css) — halved for --margin-photo-size since
+       each side holds a small stack of photos (the right side also two
+       hand-notes) rather than one image, and real photos (mostly portrait
+       aspect ratios, one very tall) get too tall at the full single-image
+       size. Shrinks smoothly with viewport width, so both stay visible in
+       the margin down to much narrower desktop widths instead of popping
+       in/out at one fixed breakpoint. Below --margin-fill-breakpoint
+       neither margin exists, so both drop into flow under the grid instead
+       of overlapping it. */
+    .character-gallery-aside {
+        --margin-photo-size: calc(var(--margin-fill-size) * 0.55);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1.25rem;
+        margin: 2.5rem auto 0;
+    }
+
+    .character-gallery-aside .hand-note {
+        font-size: 1.6rem;
+        text-align: center;
+    }
+
+    @media (min-width: 1400px) {
+        .character-gallery-aside {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            margin: 0;
+        }
+
+        .character-gallery-aside-left {
+            left: 1.5rem;
+        }
+
+        .character-gallery-aside-right {
+            right: 1.5rem;
+        }
     }
 
     @media (max-width: 600px) {

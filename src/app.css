@@ -76,6 +76,17 @@
     /* Shared content measure — all sections stack to the same width so the
        page reads as one column with a consistent rhythm. */
     --section-max: 1080px;
+
+    /* Shared responsive size for decorative content that fills the true
+       empty margin outside --section-max (polaroids, and whatever else
+       lands out there later — see the "margin fill" comment block in
+       Synopsis.svelte/CharacterGallery.svelte for the full picture). Scales
+       smoothly with viewport width instead of a fixed size popping in/out
+       at one breakpoint, so it keeps fitting the shrinking margin down to
+       much narrower desktop widths. Tuned against --section-max: 1080px +
+       this file's --margin-fill-breakpoint; if either changes, re-derive. */
+    --margin-fill-size: clamp(90px, calc(46vw - 530px), 340px);
+    --margin-fill-breakpoint: 1400px;
 }
 
 html {

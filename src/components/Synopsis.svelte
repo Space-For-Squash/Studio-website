@@ -1,5 +1,6 @@
 <script lang="ts">
-    import { gameIconSource } from "../content";
+    import { gameIconSource, marginImages } from "../content";
+    import MarginPhoto from "./MarginPhoto.svelte";
 
     // Fired when the marquee "Enter" button is pressed — the parent opens the
     // store welcome modal.
@@ -7,69 +8,89 @@
 </script>
 
 <section class="synopsis" id="story">
-    <header class="section-head section-head-row">
-        <div class="section-head-text">
-            <p class="section-eyebrow">Tape 01</p>
-            <h2 class="section-title">The Story</h2>
-        </div>
-        <p class="hand-note" style="--hand-rotate: -2deg" aria-hidden="true">
-            Same Tapes
-            New Stories.
-        </p>
-    </header>
+    <!-- Everything that must stay centered at the shared --section-max
+         measure lives in .synopsis-inner. The polaroid below is a sibling,
+         not a participant in that column, so it can sit out in the true
+         empty margin beyond --section-max on wide viewports without ever
+         nudging the header/taglines/summary off their original position. -->
+    <div class="synopsis-inner">
+        <header class="section-head section-head-row">
+            <div class="section-head-text">
+                <p class="section-eyebrow">Tape 01</p>
+                <h2 class="section-title">The Story</h2>
+            </div>
+            <p class="hand-note" style="--hand-rotate: -2deg" aria-hidden="true">
+                Same Tapes
+                New Stories.
+            </p>
+        </header>
 
-    <div class="taglines">
-        <div class="tagline-row">
-            <img
-                class="tagline-main"
-                src={gameIconSource}
-                alt="V8"
-                width="720"
-                height="327"
-            />
-            <button
-                class="store-enter-btn"
-                aria-label="Open the Video.8 store"
-                on:click={onOpenStore}
-            >
-                <!-- Marquee: the track holds two identical halves so the
-                     translateX(-50%) loop is seamless. aria-hidden +
-                     aria-label keep the screen-reader name clean. -->
-                <span class="store-enter-track" aria-hidden="true">
-                    <span class="store-enter-item">OPEN ▶</span>
-                    <span class="store-enter-item">OPEN ▶</span>
-                </span>
-            </button>
+        <div class="taglines">
+            <div class="tagline-row">
+                <img
+                    class="tagline-main"
+                    src={gameIconSource}
+                    alt="V8"
+                    width="720"
+                    height="327"
+                />
+                <button
+                    class="store-enter-btn"
+                    aria-label="Open the Video.8 store"
+                    on:click={onOpenStore}
+                >
+                    <!-- Marquee: the track holds two identical halves so the
+                         translateX(-50%) loop is seamless. aria-hidden +
+                         aria-label keep the screen-reader name clean. -->
+                    <span class="store-enter-track" aria-hidden="true">
+                        <span class="store-enter-item">OPEN ▶</span>
+                        <span class="store-enter-item">OPEN ▶</span>
+                    </span>
+                </button>
+            </div>
+            <p class="tagline-sub">
+                Frank is missing. The tape is playing. Someone's watching..
+            </p>
         </div>
-        <p class="tagline-sub">
-            Frank is missing. The tape is playing. Someone's watching..
+        <p class="summary">
+            In a cosy, first-person shop sim set in a sleepy seaside town, you
+            take over Uncle Frank's old video store.
+            <br /><br />
+            Restore the dusty tapes, curate the shelves, and haggle with the
+            oddballs who wander in. You can even lose an afternoon fishing the
+            pond, and stroll into town for some ramen as you settle into the
+            slow life.
+            <br /><br />
+            There are no timers and no rush. Just the store, the stock, and the
+            customer in front of you. Well… that, and one mystery tape that's
+            about to make things more interesting.
         </p>
+        <!-- <div class="synopsis-ctas">
+            <a class="cta-btn" href="#trailer">▶ Watch the Trailer</a>
+        </div> -->
     </div>
-    <p class="summary">
-        In a cosy, first-person shop sim set in a sleepy seaside town, you
-        take over Uncle Frank's old video store.
-        <br /><br />
-        Restore the dusty tapes, curate the shelves, and haggle with the
-        oddballs who wander in. You can even lose an afternoon fishing the
-        pond, and stroll into town for some ramen as you settle into the
-        slow life.
-        <br /><br />
-        There are no timers and no rush. Just the store, the stock, and the
-        customer in front of you. Well… that, and one mystery tape that's
-        about to make things more interesting.
-    </p>
-    <!-- <div class="synopsis-ctas">
-        <a class="cta-btn" href="#trailer">▶ Watch the Trailer</a>
-    </div> -->
+
+    <div class="story-polaroid story-polaroid-left">
+        <MarginPhoto picture={marginImages.oceanPerson} rotate="-3deg" width="var(--margin-photo-size)" />
+        <MarginPhoto picture={marginImages.flowers} rotate="2deg" width="var(--margin-photo-size)" />
+    </div>
+    <div class="story-polaroid story-polaroid-right">
+        <MarginPhoto picture={marginImages.church} rotate="2deg" width="var(--margin-photo-size)" />
+        <MarginPhoto picture={marginImages.vhsTape} rotate="-3deg" width="var(--margin-photo-size)" />
+    </div>
 </section>
 
 <style>
     .synopsis {
-        max-width: var(--section-max);
-        margin: 0 auto;
+        position: relative;
         padding: clamp(4rem, 8vw, 7rem) 1.5rem;
         text-align: center;
         scroll-margin-top: 90px;
+    }
+
+    .synopsis-inner {
+        max-width: var(--section-max);
+        margin: 0 auto;
     }
 
     .section-head {
@@ -173,6 +194,43 @@
         color: var(--fg);
         max-width: 62ch;
         margin: 0 auto;
+    }
+
+    /* Fills the true empty margin outside --section-max on BOTH sides, not
+       a gutter carved out of the centered column — .synopsis-inner above is
+       never resized or shifted to make room for either one. Sized off the
+       shared --margin-fill-size (app.css) — halved for --margin-photo-size
+       since each side holds a small stack of photos rather than one, and
+       real photos (mostly portrait aspect ratios, one very tall) get too
+       tall at the full single-image size. Shrinks smoothly with viewport
+       width, so both stay visible in the margin down to much narrower
+       desktop widths instead of popping in/out at one fixed breakpoint.
+       Below --margin-fill-breakpoint neither margin exists, so both drop
+       into flow below the summary instead of overlapping it. */
+    .story-polaroid {
+        --margin-photo-size: calc(var(--margin-fill-size) * 0.55);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1.25rem;
+        margin: 2.5rem 0 0;
+    }
+
+    @media (min-width: 1400px) {
+        .story-polaroid {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            margin: 0;
+        }
+
+        .story-polaroid-left {
+            left: 1.5rem;
+        }
+
+        .story-polaroid-right {
+            right: 1.5rem;
+        }
     }
 
     @media (prefers-reduced-motion: reduce) {
