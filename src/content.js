@@ -243,7 +243,7 @@ export const welcomeBlurb = parseBlurb(websiteBlurb);
 // current video is a placeholder.
 export const trailer = {
     videoId: "tGBnDUnvMoc",
-    title: "Video.8 | Reveal Trailer",
+    title: "Video.8 | Official Trailer",
 };
 
 export const trailerEmbedUrl = `https://www.youtube-nocookie.com/embed/${trailer.videoId}?autoplay=0&rel=0`;
