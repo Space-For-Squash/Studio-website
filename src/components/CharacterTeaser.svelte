@@ -23,7 +23,7 @@
     </header>
 
     <div class="character-grid">
-        {#each revealed as character (character.id)}
+        {#each revealed.slice(0, 3) as character (character.id)}
             <article class="character-card">
                 <div class="character-portrait-container">
                     <img

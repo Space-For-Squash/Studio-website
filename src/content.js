@@ -31,10 +31,26 @@ export const gameIconSource = gameIcon;
 
 // Character artwork — round portraits for cards/nav, full-body art for the
 // dossier popup.
-import annePortrait from "./assets/Characters/Anne_Portrait.svg";
-import anneFullBody from "./assets/Characters/Anne_Full_Body.svg";
-import frankPortrait from "./assets/Characters/Frank_Portrait.svg";
-import frankFullBody from "./assets/Characters/Frank_FullBody.svg";
+// ANNE
+import annePortrait from "./assets/Characters/Anne/Anne_Portrait.svg";
+import anneFullBody from "./assets/Characters/Anne/Anne_Full_Body.svg";
+import anneBio from "./assets/Characters/Anne/Bio.txt?raw";
+// FRANK
+import frankPortrait from "./assets/Characters/Frank/Frank_Portrait.svg";
+import frankFullBody from "./assets/Characters/Frank/Frank_FullBody.svg";
+import frankBio from "./assets/Characters/Frank/Bio.txt?raw";
+// JASMINE
+import jasminePortrait from "./assets/Characters/Jasmine/Jas_Headshot.png.svg";
+import jasmineFullBody from "./assets/Characters/Jasmine/JasmineFullBody.svg";
+import jasmineBio from "./assets/Characters/Jasmine/Bio.txt?raw";
+// SABASTIAN
+import sabastianPortrait from "./assets/Characters/Sabastian/Bas_Headshot.png.svg";
+import sabastianFullBody from "./assets/Characters/Sabastian/Bas_FullBody.png.svg";
+import sabastianBio from "./assets/Characters/Sabastian/Bio.txt?raw";
+// TETSUO
+import tetsuoPortait from "./assets/Characters/Tetsuo/Tetsuo_Headshot.png.svg";
+import tetsuoFullBody from "./assets/Characters/Tetsuo/Tetsuo_FullBody.svg";
+import tetsuoBio from "./assets/Characters/Tetsuo/Bio.txt?raw";
 
 // Real placeholder photos filling the margin (see Synopsis.svelte /
 // CharacterGallery.svelte) while the game's own art isn't ready yet. Three
@@ -133,13 +149,13 @@ export const characters = [
         cardDescription:
             "Anne is new in town, but she already feels at home. Curious, creative, and always looking for the next great find.",
         fullName: "Anne Hayes",
-        age: "19",
+        age: "30?",
         occupation: "Student / Part-time at the shop",
         loves: "Music, tapes, sketching, late night talks",
         hates: "Small towns, being underestimated",
         quote: "There's more to this town than people think.",
-        bio: "Anne is new in Seasyde Town, but she already feels like she belongs. With a notebook always close and a tape in her bag, she's searching for inspiration, connection, and whatever comes next.",
-    },
+        bio: anneBio,
+  },
     {
         id: "frank",
         name: "Frank",
@@ -148,10 +164,33 @@ export const characters = [
         fullBody: frankFullBody,
         cardDescription:
             "Uncle Frank's more than a shopkeeper — he's the heart of the store. Where is he now? Maybe the tapes hold the answer.",
-        bio: "Frank is the owner of the video store who has gone missing. His mysterious disappearance sets the story in motion — and everyone in Seasyde Town seems to have their own theory about where he went.",
-    },
+        bio: frankBio,
+  },
+    {
+      id: "jasmine",
+      name: "Jasmine",
+      portrait: jasminePortrait,
+      fullBody: jasmineFullBody,
+      cardDescription: jasmineBio,
+      bio: jasmineBio,
+      },
+      {
+      id: "sabastian",
+      name: "Sabastian",
+      portrait: sabastianPortrait,
+      fullBody: sabastianFullBody,
+      cardDescription: sabastianBio,
+      bio: sabastianBio,
+      },
+      {
+        id: "tetsuo",
+        name: "Tetsuo",
+        portrait: tetsuoPortait,
+        fullBody: tetsuoFullBody,
+        cardDescription: tetsuoBio,
+        bio: tetsuoBio,
+        },
     { id: "locked-1", locked: true },
-    { id: "locked-2", locked: true },
 ];
 
 /** @typedef {{
@@ -203,8 +242,8 @@ export const welcomeBlurb = parseBlurb(websiteBlurb);
 // Trailer — swap these for the official V8 trailer when it exists. The
 // current video is a placeholder.
 export const trailer = {
-    videoId: "wdN-YdiMFGE",
-    title: "Video 8 | Gameplay Trailer",
+    videoId: "tGBnDUnvMoc",
+    title: "Video.8 | Reveal Trailer",
 };
 
 export const trailerEmbedUrl = `https://www.youtube-nocookie.com/embed/${trailer.videoId}?autoplay=0&rel=0`;
