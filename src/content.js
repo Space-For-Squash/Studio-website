@@ -145,7 +145,7 @@ export const characters = [
         name: "Anne",
         portrait: annePortrait,
         fullBody: anneFullBody,
-        cardDescription: anneBio,
+        cardDescription: anneBio.slice(0,100)+"...",
         bio: anneBio,
   },
     {
@@ -153,7 +153,7 @@ export const characters = [
         name: "Frank",
         portrait: frankPortrait,
         fullBody: frankFullBody,
-        cardDescription: frankBio,
+        cardDescription: frankBio.slice(0,100)+"...",
         bio: frankBio,
   },
     {
@@ -161,7 +161,7 @@ export const characters = [
       name: "Jasmine",
       portrait: jasminePortrait,
       fullBody: jasmineFullBody,
-      cardDescription: jasmineBio,
+      cardDescription: jasmineBio.slice(0,100)+"...",
       bio: jasmineBio,
       },
       {
@@ -169,7 +169,7 @@ export const characters = [
       name: "Sabastian",
       portrait: sabastianPortrait,
       fullBody: sabastianFullBody,
-      cardDescription: sabastianBio,
+      cardDescription: sabastianBio.slice(0,100)+"...",
       bio: sabastianBio,
       },
       {
@@ -177,7 +177,7 @@ export const characters = [
         name: "Tetsuo",
         portrait: tetsuoPortait,
         fullBody: tetsuoFullBody,
-        cardDescription: tetsuoBio,
+        cardDescription: tetsuoBio.slice(0,100)+"...",
         bio: tetsuoBio,
         },
     { id: "locked-1", locked: true },
