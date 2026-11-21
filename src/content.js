@@ -143,27 +143,17 @@ export const characters = [
     {
         id: "anne",
         name: "Anne",
-        tagline: "Music. Tapes. Possibilities.",
         portrait: annePortrait,
         fullBody: anneFullBody,
-        cardDescription:
-            "Anne is new in town, but she already feels at home. Curious, creative, and always looking for the next great find.",
-        fullName: "Anne Hayes",
-        age: "30?",
-        occupation: "Student / Part-time at the shop",
-        loves: "Music, tapes, sketching, late night talks",
-        hates: "Small towns, being underestimated",
-        quote: "There's more to this town than people think.",
+        cardDescription: anneBio,
         bio: anneBio,
   },
     {
         id: "frank",
         name: "Frank",
-        tagline: "Tapes. People. Good company.",
         portrait: frankPortrait,
         fullBody: frankFullBody,
-        cardDescription:
-            "Uncle Frank's more than a shopkeeper — he's the heart of the store. Where is he now? Maybe the tapes hold the answer.",
+        cardDescription: frankBio,
         bio: frankBio,
   },
     {
